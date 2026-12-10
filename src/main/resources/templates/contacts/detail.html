@@ -29,9 +29,15 @@
         </div>
 
         <!-- Acciones limpias dentro del perfil -->
-        <div class="d-flex align-items-center gap-2">
-          <a th:href="@{/contacts/{ref}/edit(ref=${contact.slug})}" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-semibold">
-            Editar
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <a th:href="@{/contacts/{ref}/edit(ref=${contact.slug})}"
+             class="btn-row-more btn-row-more-framed"
+             title="Editar contacto"
+             aria-label="Editar contacto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
           </a>
           <div class="dropdown">
             <button class="btn-row-more btn-row-more-framed" type="button"
