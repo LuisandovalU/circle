@@ -1565,3 +1565,111 @@ body.auth-split-body {
     background: linear-gradient(180deg, rgba(20, 20, 23, 0.45) 0%, rgba(20, 20, 23, 0.84) 100%);
   }
 }
+
+/* =============================================================================
+ * Toast flotante minimalista (reemplaza alertas Bootstrap estáticas)
+ * ============================================================================= */
+.circle-toast-stack {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 32px);
+  max-width: 440px;
+  pointer-events: none;
+}
+
+.circle-toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: 100%;
+  padding: 0.55rem 0.7rem 0.55rem 0.6rem;
+  border-radius: 999px;
+  background-color: rgba(20, 20, 23, 0.92);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  color: #f8fafc;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.3;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 14px 34px rgba(15, 23, 42, 0.28);
+  animation: circle-toast-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.circle-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.96);
+}
+
+.circle-toast-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.circle-toast-dot svg {
+  width: 13px;
+  height: 13px;
+}
+
+.circle-toast-success .circle-toast-dot {
+  background-color: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+.circle-toast-danger .circle-toast-dot {
+  background-color: rgba(239, 68, 68, 0.22);
+  color: #f87171;
+}
+
+.circle-toast-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.circle-toast-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(248, 250, 252, 0.78);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  padding: 0;
+  margin-left: 0.2rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.circle-toast-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+@keyframes circle-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
