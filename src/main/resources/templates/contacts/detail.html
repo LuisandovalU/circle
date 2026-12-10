@@ -11,27 +11,29 @@
         <span>Contactos</span>
       </a>
       <span class="circle-crumb-sep" aria-hidden="true">/</span>
-      <span class="circle-crumb-current" th:text="${contact.nickName}">Detalle</span>
+      <span class="circle-crumb-current" th:text="${contact.fullName}">Detalle</span>
     </nav>
 
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <!-- Ficha del contacto -->
-    <section class="contacto-ficha mb-4">
-      <div class="d-flex justify-content-between align-items-center gap-3 border-bottom pb-3 mb-3">
-        <div class="d-flex align-items-center gap-3 min-width-0">
-          <span class="contact-avatar contact-avatar-xl"
+    <!-- Tarjeta de perfil moderna -->
+    <section class="profile-hero-card mb-4">
+      <div class="profile-hero-top">
+        <div class="profile-hero-identity">
+          <span class="contact-avatar contact-avatar-xl profile-hero-avatar"
                 th:classappend="${' avatar-tone-' + (contact.id % 6)}"
                 th:attr="data-avatar-contact-id=${contact.id}, data-avatar-name=${contact.fullName}"
                 th:text="${contact.initials}">AB</span>
-          <div>
-            <h1 class="h3 mb-0" th:text="${contact.fullName}">Nombre</h1>
-            <span class="text-muted" th:text="${'Apodo: ' + contact.nickName}">Apodo</span>
+          <div class="min-width-0">
+            <h1 class="profile-hero-name" th:text="${contact.fullName}">Nombre</h1>
+            <span class="profile-nick-pill" th:text="${'Apodo: ' + contact.nickName}">Apodo</span>
           </div>
         </div>
 
-        <!-- Acciones limpias dentro del perfil -->
         <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <a th:href="@{/contacts}" class="btn-row-more btn-row-more-framed" title="Volver" aria-label="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          </a>
           <a th:href="@{/contacts/{ref}/edit(ref=${contact.slug})}"
              class="btn-row-more btn-row-more-framed"
              title="Editar contacto"
@@ -64,95 +66,97 @@
               </li>
             </ul>
           </div>
-          <a th:href="@{/contacts}" class="btn-row-more btn-row-more-framed" title="Volver" aria-label="Volver">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-          </a>
         </div>
       </div>
 
-      <dl class="row mb-0">
-        <dt class="col-sm-3">Nombre</dt>
-        <dd class="col-sm-9" th:text="${contact.name}">-</dd>
-        <dt class="col-sm-3">Primer apellido</dt>
-        <dd class="col-sm-9" th:text="${contact.lastName}">-</dd>
-        <dt class="col-sm-3">Segundo apellido</dt>
-        <dd class="col-sm-9" th:text="${contact.secondLastName != null && !contact.secondLastName.isBlank()} ? ${contact.secondLastName} : 'No registrado'">-</dd>
-        <dt class="col-sm-3">Apodo</dt>
-        <dd class="col-sm-9 mb-0" th:text="${contact.nickName}">-</dd>
-      </dl>
+      <!-- Datos en grid horizontal limpio (4 cols en escritorio, 2x2 en móvil) -->
+      <div class="profile-fields-grid">
+        <div class="profile-field-item">
+          <span class="profile-field-label">Nombre</span>
+          <span class="profile-field-value" th:text="${contact.name}">-</span>
+        </div>
+        <div class="profile-field-item">
+          <span class="profile-field-label">Primer apellido</span>
+          <span class="profile-field-value" th:text="${contact.lastName}">-</span>
+        </div>
+        <div class="profile-field-item">
+          <span class="profile-field-label">Segundo apellido</span>
+          <span class="profile-field-value"
+                th:classappend="${contact.secondLastName == null or contact.secondLastName.isBlank()} ? ' is-muted'"
+                th:text="${contact.secondLastName != null && !contact.secondLastName.isBlank()} ? ${contact.secondLastName} : 'No registrado'">-</span>
+        </div>
+        <div class="profile-field-item">
+          <span class="profile-field-label">Apodo</span>
+          <span class="profile-field-value" th:text="${contact.nickName}">-</span>
+        </div>
+      </div>
     </section>
 
-    <!-- Medios de contacto -->
+    <!-- Sección Medios de contacto (tarjetas limpias sin tabla pesada) -->
     <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-      <h2 class="h4 mb-0">Medios de contacto</h2>
-      <a th:href="@{/contacts/{ref}/methods/new(ref=${contact.slug})}" class="btn btn-dark btn-sm btn-with-icon">
-        <svg class="doodle-icon doodle-icon-sm icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.1 4.6c-.2 4.9-.1 9.9 0 14.8"/><path d="M4.6 12.1c4.9-.2 9.9-.1 14.8 0"/></svg>
+      <h2 class="h5 fw-bold mb-0">Medios de contacto</h2>
+      <a th:href="@{/contacts/{ref}/methods/new(ref=${contact.slug})}" class="btn-intro-primary btn-intro-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14"/>
+          <path d="M5 12h14"/>
+        </svg>
         <span>Agregar medio</span>
       </a>
     </div>
 
-    <div class="table-responsive">
-      <table class="table table-bordered align-middle agenda-table">
-        <thead>
-          <tr>
-            <th>Tipo</th>
-            <th>Valor</th>
-            <th class="text-end">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:if="${#lists.isEmpty(contact.methods)}">
-            <td colspan="3" class="text-center py-4 text-muted">
-              Este contacto aún no tiene medios registrados.
-            </td>
-          </tr>
-          <tr th:each="m, stat : ${contact.methods}" th:classappend="${stat.odd} ? 'odd'">
-            <td th:text="${m.type != null ? m.type.name : 'Tipo #' + m.idType}">Teléfono</td>
-            <td th:attr="data-method-type=${m.type != null ? m.type.name : ''}, data-method-value=${m.value}"
-                th:text="${m.value}">5512345678</td>
-            <td class="text-end">
-              <div class="dropdown d-inline-block">
-                <button class="btn-row-more" type="button"
-                        data-bs-toggle="dropdown" aria-expanded="false" title="Opciones del medio" aria-label="Opciones del medio">
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <circle cx="5" cy="12" r="1.75"/>
-                    <circle cx="12" cy="12" r="1.75"/>
-                    <circle cx="19" cy="12" r="1.75"/>
-                  </svg>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-crud">
-                  <li>
-                    <a class="dropdown-item" th:href="@{/contacts/{ref}/methods/{mid}/edit(ref=${contact.slug}, mid=${m.id})}">
-                      <span>Editar</span>
-                    </a>
-                  </li>
-                  <li>
-                    <form th:action="@{/contacts/{ref}/methods/{mid}(ref=${contact.slug}, mid=${m.id})}"
-                          method="POST" th:method="DELETE"
-                          onsubmit="return confirm('¿Eliminar este medio de contacto?');">
-                      <button type="submit" class="dropdown-item text-danger">Eliminar</button>
-                    </form>
-                  </li>
-                </ul>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="2" th:text="${'Total: ' + contact.methods.size() + ' medio(s)'}">Total: 0</td>
-            <td class="text-end">
-              <a th:href="@{/contacts}" class="circle-subtle-link">← Volver a contactos</a>
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+    <div th:if="${#lists.isEmpty(contact.methods)}" class="profile-empty-methods">
+      Este contacto aún no tiene medios registrados.
+    </div>
+
+    <section th:if="${!#lists.isEmpty(contact.methods)}" class="method-cards-list">
+      <div th:each="m : ${contact.methods}"
+           class="method-item-card"
+           th:attr="data-method-card-type=${m.type != null ? m.type.name : ''}">
+        <div class="method-item-body"
+             th:attr="data-method-type=${m.type != null ? m.type.name : 'Medio'},
+                      data-method-value=${m.value}">
+          <div class="method-item-main">
+            <span class="method-item-type-label" th:text="${m.type != null ? m.type.name : 'Tipo #' + m.idType}">Teléfono</span>
+            <span class="method-item-val" th:text="${m.value}">5512345678</span>
+          </div>
+        </div>
+
+        <div class="dropdown flex-shrink-0">
+          <button class="btn-row-more" type="button"
+                  data-bs-toggle="dropdown" aria-expanded="false" title="Opciones del medio" aria-label="Opciones del medio">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.75"/>
+              <circle cx="12" cy="12" r="1.75"/>
+              <circle cx="19" cy="12" r="1.75"/>
+            </svg>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-crud">
+            <li>
+              <a class="dropdown-item" th:href="@{/contacts/{ref}/methods/{mid}/edit(ref=${contact.slug}, mid=${m.id})}">
+                <span>Editar</span>
+              </a>
+            </li>
+            <li>
+              <form th:action="@{/contacts/{ref}/methods/{mid}(ref=${contact.slug}, mid=${m.id})}"
+                    method="POST" th:method="DELETE"
+                    onsubmit="return confirm('¿Eliminar este medio de contacto?');">
+                <button type="submit" class="dropdown-item text-danger">Eliminar</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="d-flex justify-content-between align-items-center mt-3 px-1">
+      <span class="small text-muted" th:text="${'Total: ' + contact.methods.size() + ' medio(s)'}">Total: 0</span>
+      <a th:href="@{/contacts}" class="circle-subtle-link">← Volver a contactos</a>
     </div>
   </main>
 
   <footer th:replace="~{fragments/layout :: footer}"></footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script type="text/javascript" th:src="@{/js/utils/avatar-resolver.js(v=5)}"></script>
-  <script type="text/javascript" th:src="@{/js/contact-detail.js(v=15)}"></script>
+  <script type="text/javascript" th:src="@{/js/utils/avatar-resolver.js(v=17)}"></script>
+  <script type="text/javascript" th:src="@{/js/contact-detail.js(v=17)}"></script>
 </body>
 </html>

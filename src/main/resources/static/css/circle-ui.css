@@ -2122,3 +2122,212 @@ body.auth-split-body .circle-toast-stack {
     border-radius: 1rem;
   }
 }
+
+/* =============================================================================
+ * Tarjeta de perfil de contacto y lista limpia de medios (detail.html)
+ * ============================================================================= */
+.profile-hero-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 1.25rem;
+  padding: 1.45rem 1.6rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045);
+}
+
+.profile-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.profile-hero-identity {
+  display: flex;
+  align-items: center;
+  gap: 1.05rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.profile-hero-avatar {
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 10px 22px rgba(15, 23, 42, 0.14);
+}
+
+.profile-hero-name {
+  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  line-height: 1.15;
+  margin: 0 0 0.35rem;
+}
+
+.profile-nick-pill {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+  background-color: #f1f5f9;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+}
+
+.profile-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  padding-top: 1.15rem;
+}
+
+.profile-field-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.profile-field-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.profile-field-value {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.profile-field-value.is-muted {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+@media (max-width: 767.98px) {
+  .profile-hero-card {
+    padding: 1.15rem 1.15rem;
+    border-radius: 1.05rem;
+  }
+
+  .profile-hero-top {
+    align-items: flex-start;
+  }
+
+  .profile-fields-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+  }
+}
+
+.btn-intro-sm {
+  height: 36px;
+  padding: 0 0.9rem;
+  font-size: 0.82rem;
+}
+
+.profile-empty-methods {
+  background-color: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 1rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.method-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.method-item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.method-item-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.method-item-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.method-card-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.method-card-left {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.method-type-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.method-type-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.method-item-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.method-item-type-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+.method-item-val,
+.method-item-main .method-action-link {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin-top: 1px;
+}
+
+.method-map-block {
+  width: 100%;
+}
+
+.contact-map-card-wide {
+  max-width: 560px;
+  border-radius: 0.85rem;
+}
