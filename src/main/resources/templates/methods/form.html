@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Method' : 'New Method')}"></head>
+<body class="has-app-nav">
+  <div th:replace="~{fragments/layout :: navbar('contacts')}"></div>
+
+  <main class="container">
+    <div class="mx-auto" style="max-width: 700px;">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a th:href="@{/contacts}">Contactos</a></li>
+          <li class="breadcrumb-item">
+            <a th:href="@{/contacts/{ref}(ref=${contact.slug})}" th:text="${contact.nickName}">Contacto</a>
+          </li>
+          <li class="breadcrumb-item active" th:text="${isEdit} ? 'Editar medio' : 'Nuevo medio'">Nuevo medio</li>
+        </ol>
+      </nav>
+
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <section class="form">
+        <h1 class="form-title" th:text="${isEdit} ? 'Editar medio de contacto' : 'Agregar medio de contacto'">Medio</h1>
+        <p class="text-center text-muted mb-3">
+          Contacto: <strong th:text="${contact.fullName}">Contacto</strong>
+        </p>
+
+        <form th:action="${isEdit} ? @{/contacts/{ref}/methods/{mid}(ref=${contact.slug}, mid=${methodDto.id})} : @{/contacts/{ref}/methods(ref=${contact.slug})}"
+              th:object="${methodDto}"
+              method="POST"
+              th:method="${isEdit} ? 'PUT' : 'POST'"
+              novalidate>
+
+          <div class="form-row">
+            <label for="idType" class="form-label required">Tipo de contacto</label>
+            <div class="form-input">
+              <select id="idType" th:field="*{idType}" class="form-select"
+                      th:classappend="${#fields.hasErrors('idType')} ? ' input-error'">
+                <option value="">Seleccione</option>
+                <option th:each="tipo : ${activeTypes}" th:value="${tipo.id}" th:text="${tipo.name}"></option>
+              </select>
+              <div class="form-text">Solo se muestran tipos de contacto activos.</div>
+              <p th:if="${#fields.hasErrors('idType')}" th:errors="*{idType}" class="error-message message-visible"></p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="value" class="form-label required">Valor</label>
+            <div class="form-input">
+              <input type="text" id="value" th:field="*{value}" class="form-control"
+                     th:classappend="${#fields.hasErrors('value')} ? ' input-error'"
+                     maxlength="255" placeholder="Ej. 5512345678 o correo@ejemplo.com" />
+              <p th:if="${#fields.hasErrors('value')}" th:errors="*{value}" class="error-message message-visible"></p>
+            </div>
+          </div>
+
+          <div class="form-action d-flex justify-content-center gap-2">
+            <a th:href="@{/contacts/{ref}(ref=${contact.slug})}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-dark" th:text="${isEdit} ? 'Actualizar medio' : 'Guardar medio'">Guardar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

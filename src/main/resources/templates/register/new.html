@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Create Account')}"></head>
+<body>
+  <nav th:replace="~{fragments/layout :: publicNavbar(@{/}, 'Iniciar sesión')}"></nav>
+
+  <main class="container py-3">
+    <div class="mx-auto" style="max-width: 680px;">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <section class="form">
+        <h1 class="form-title">Registro de usuario</h1>
+
+        <form th:action="@{/register}" th:object="${registerUserDto}" method="POST" novalidate>
+          <div class="form-row">
+            <label for="name" class="form-label required">Nombre</label>
+            <div class="form-input">
+              <input type="text" id="name" th:field="*{name}" class="form-control"
+                     th:classappend="${#fields.hasErrors('name')} ? ' input-error'" maxlength="100" />
+              <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error-message message-visible"></p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="lastName" class="form-label required">Primer apellido</label>
+            <div class="form-input">
+              <input type="text" id="lastName" th:field="*{lastName}" class="form-control"
+                     th:classappend="${#fields.hasErrors('lastName')} ? ' input-error'" maxlength="100" />
+              <p th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" class="error-message message-visible"></p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="secondLastName" class="form-label">Segundo apellido</label>
+            <div class="form-input">
+              <input type="text" id="secondLastName" th:field="*{secondLastName}" class="form-control"
+                     maxlength="100" placeholder="Opcional" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="username" class="form-label required">Usuario</label>
+            <div class="form-input">
+              <input type="text" id="username" th:field="*{username}" class="form-control"
+                     th:classappend="${#fields.hasErrors('username')} ? ' input-error'" maxlength="50" />
+              <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error-message message-visible"></p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="password" class="form-label required">Contraseña</label>
+            <div class="form-input">
+              <input type="password" id="password" th:field="*{password}" class="form-control"
+                     th:classappend="${#fields.hasErrors('password')} ? ' input-error'" maxlength="256" />
+              <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error-message message-visible"></p>
+            </div>
+          </div>
+
+          <div class="form-action d-flex justify-content-center gap-2">
+            <a th:href="@{/}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-dark">Registrarse</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

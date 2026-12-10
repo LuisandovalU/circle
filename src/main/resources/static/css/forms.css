@@ -1,0 +1,131 @@
+/* =============================================================================
+ * forms.css
+ * Basado directamente en static/style/pseudoelemento.css del repositorio
+ * 27-1-programacion-web-5cm52 (.form, .form-title, .form-row, .form-label,
+ * .form-input, .form-action, ::before, ::after, .input-error, .error-message,
+ * .message-visible).
+ * ============================================================================= */
+
+.form {
+  border: 1px solid #ced4da;
+  background-color: #ffffff;
+  border-radius: 0.9rem;
+  margin-top: 10px;
+  padding: 1.5rem;
+}
+
+.form-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 1.25rem;
+  color: #212529;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+
+.form-label {
+  text-align: right;
+  width: 30%;
+  padding-right: 12px;
+  padding-top: 7px;
+  font-weight: 500;
+  margin-bottom: 0;
+}
+
+.form-input {
+  width: 70%;
+}
+
+/* Pseudo-elementos tal como en static/style/pseudoelemento.css */
+.form-label.required::before {
+  color: red;
+  content: '* ';
+}
+
+.form-label::after {
+  content: ':';
+}
+
+.form-action {
+  width: 100%;
+  text-align: center;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e9ecef;
+}
+
+/* Clases de error de static/style/pseudoelemento.css y 02-formulario.js */
+.input-error {
+  border-radius: 3px;
+  border: 1px solid red !important;
+}
+
+.error-message {
+  color: #b02a37;
+  background-color: rgba(255, 0, 0, 0.12);
+  border: 1px solid red;
+  line-height: 1.4em;
+  border-radius: 3px;
+  padding: 4px 8px;
+  margin-top: 5px;
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  display: none;
+}
+
+.message-visible {
+  display: block;
+}
+
+/* Diseño responsive para pantallas pequeñas */
+@media (max-width: 576px) {
+  .form-label {
+    width: 100%;
+    text-align: left;
+    padding-right: 0;
+    padding-top: 0;
+    margin-bottom: 4px;
+  }
+
+  .form-input {
+    width: 100%;
+  }
+}
+
+/* Estilo apilado para el formulario compacto de login */
+.form-stacked .form-label {
+  width: 100%;
+  text-align: left;
+  padding-right: 0;
+  padding-top: 0;
+  margin-bottom: 4px;
+}
+
+.form-stacked .form-input {
+  width: 100%;
+}
+
+/* Encabezado estilo masthead (página de inicio) */
+.masthead {
+  padding: 3rem 0 2rem;
+}
+
+.masthead-logo {
+  width: 100px;
+  margin: 0 auto 0.5rem;
+  display: block;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+}
+
+.masthead-tagline {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #212529;
+  margin-bottom: 1rem;
+}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Delete User')}"></head>
+<body class="has-app-nav">
+  <div th:replace="~{fragments/layout :: navbar('users')}"></div>
+
+  <main class="container">
+    <div class="mx-auto" style="max-width: 600px;">
+      <section class="form">
+        <h1 class="form-title text-danger">Eliminar usuario</h1>
+        <p class="text-center">
+          ¿Confirmas que deseas eliminar al usuario <strong th:text="${userDto.username}">usuario</strong>
+          y todos sus contactos asociados?
+        </p>
+
+        <form th:action="@{/users/{id}(id=${id})}" method="POST" th:method="DELETE">
+          <div class="form-action d-flex justify-content-center gap-2">
+            <a th:href="@{/users}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

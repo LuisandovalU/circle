@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Contacts')}"></head>
+<body class="has-app-nav">
+  <div th:replace="~{fragments/layout :: navbar('contacts')}"></div>
+
+  <main class="container page-container">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h1 class="h3 mb-0">Contactos</h1>
+        <p class="text-muted small mb-0" th:text="${contacts.size() + ' registrados'}">0 registrados</p>
+      </div>
+      <a th:href="@{/contacts/new}" class="btn btn-dark btn-with-icon">
+        <svg class="doodle-icon icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.1 4.6c-.2 4.9-.1 9.9 0 14.8"/><path d="M4.6 12.1c4.9-.2 9.9-.1 14.8 0"/></svg>
+        <span>Nuevo</span>
+      </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div id="searchApproxHint"></div>
+
+    <!-- Buscador limpio -->
+    <div class="card mb-3">
+      <div class="card-body py-2 px-3">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-md-7">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-white text-dark border-end-0" aria-hidden="true">
+                <svg class="doodle-icon doodle-icon-sm icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 17.8c3.9.1 7-3.1 6.9-7-.1-3.9-3.2-6.9-7.1-6.8-3.8.1-6.8 3.2-6.7 7 .1 3.8 3.1 6.7 6.9 6.8Z"/><path d="M16.1 16.2c1.5 1.4 3.1 2.9 4.5 4.4"/></svg>
+              </span>
+              <input type="text" id="inputSearchContacts" class="form-control border-start-0"
+                     placeholder="Buscar por nombre, apodo o medio..." />
+            </div>
+          </div>
+          <div class="col-9 col-md-4">
+            <select id="selectTypeFilter" class="form-select form-select-sm" aria-label="Filtrar por tipo de medio">
+              <option value="-1">Todos los tipos</option>
+              <option th:each="tipo : ${activeTypes}" th:value="${tipo.id}" th:text="${tipo.name}"></option>
+            </select>
+          </div>
+          <div class="col-3 col-md-1 text-end">
+            <button type="button" id="btnClearSearch" class="btn btn-outline-dark btn-icon"
+                    title="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+              <svg class="doodle-icon doodle-icon-sm icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 5.8c4.2 4.1 8.5 8.3 12.7 12.6"/><path d="M18.4 5.7C14.1 9.9 9.9 14.2 5.7 18.4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Directorio agrupado A-Z -->
+    <div class="contacts-stage">
+      <div th:if="${#lists.isEmpty(contacts)}" class="card">
+        <div class="card-body text-center py-5 text-muted">
+          Aún no tienes contactos registrados. Crea el primero con el botón <strong>Nuevo</strong>.
+        </div>
+      </div>
+
+      <div id="emptyFilteredState" class="card d-none">
+        <div class="card-body text-center py-4 text-muted">
+          No se encontraron contactos con esos criterios.
+        </div>
+      </div>
+
+      <section th:each="entry : ${groupedContacts}"
+               th:id="${'letter-group-' + entry.key}"
+               th:attr="data-letter=${entry.key}"
+               class="directory-section">
+        <div class="directory-letter-bar" th:text="${entry.key}">A</div>
+        <div class="directory-card">
+          <div th:each="contact : ${entry.value}"
+               class="directory-row"
+               th:attr="data-search-name=${contact.fullName},
+                        data-search-nick=${contact.nickName},
+                        data-search-media=${#strings.listJoin(contact.methods.![value], ' ')},
+                        data-type-ids=${#strings.listJoin(contact.methods.![idType], ',')}">
+            <a th:href="@{/contacts/{ref}(ref=${contact.slug})}" class="directory-row-link">
+              <span class="contact-avatar"
+                    th:classappend="${' avatar-tone-' + (contact.id % 6)}"
+                    th:attr="data-avatar-contact-id=${contact.id}, data-avatar-name=${contact.fullName}"
+                    th:text="${contact.initials}">AB</span>
+              <div class="directory-row-body">
+                <div class="directory-row-name" th:text="${contact.fullName}">Nombre Completo</div>
+                <div class="directory-row-meta">
+                  <span class="badge text-bg-light border text-dark" th:text="${contact.nickName}">Apodo</span>
+                  <span th:if="${#lists.isEmpty(contact.methods)}" class="fst-italic">Sin medios</span>
+                  <span th:each="m, iter : ${contact.methods}" th:if="${iter.index < 2}" th:text="${m.value}">5512345678</span>
+                  <span th:if="${contact.methods.size() > 2}" th:text="${'+' + (contact.methods.size() - 2)}"></span>
+                </div>
+              </div>
+            </a>
+
+            <!-- Botón tipo tuerca/ajustes con menú CRUD -->
+            <div class="dropdown flex-shrink-0">
+              <button class="btn btn-outline-dark btn-icon btn-gear"
+                      type="button"
+                      data-bs-toggle="dropdown"
+                      aria-expanded="false"
+                      title="Opciones"
+                      th:attr="aria-label=${'Opciones de ' + contact.fullName}">
+                <svg class="doodle-icon icon-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3.2"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+                </svg>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end dropdown-menu-crud">
+                <li>
+                  <a class="dropdown-item" th:href="@{/contacts/{ref}(ref=${contact.slug})}">
+                    <svg class="doodle-icon doodle-icon-sm icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 12.2c2.1-3.7 5.5-5.8 9.7-5.7 4.1.1 7.4 2.1 9.5 5.6-2.1 3.6-5.5 5.7-9.6 5.6-4.1-.1-7.4-2-9.6-5.5Z"/><path class="eye-pupil" d="M12.1 14.8c1.5 0 2.7-1.2 2.6-2.8-.1-1.5-1.3-2.6-2.8-2.5-1.5.1-2.6 1.3-2.5 2.8.1 1.4 1.2 2.5 2.7 2.5Z"/></svg>
+                    <span>Ver detalle</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" th:href="@{/contacts/{ref}/edit(ref=${contact.slug})}">
+                    <svg class="doodle-icon doodle-icon-sm icon-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="pencil-body"><path d="M15.8 4.4c1.1-1.1 2.7-1.1 3.7 0 1 1 1 2.6-.1 3.7L9.1 18.4c-.5.5-1.1.8-1.8.9l-3.4.7.8-3.4c.1-.7.5-1.3 1-1.8L15.8 4.4Z"/></g></svg>
+                    <span>Editar</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" th:href="@{/contacts/{ref}/methods/new(ref=${contact.slug})}">
+                    <svg class="doodle-icon doodle-icon-sm icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.1 4.6c-.2 4.9-.1 9.9 0 14.8"/><path d="M4.6 12.1c4.9-.2 9.9-.1 14.8 0"/></svg>
+                    <span>Agregar medio</span>
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider my-1" /></li>
+                <li>
+                  <a class="dropdown-item text-danger" th:href="@{/contacts/{ref}/destroy(ref=${contact.slug})}">
+                    <svg class="doodle-icon doodle-icon-sm icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="trash-lid"><path d="M3.6 6.8c5.5-.5 11.2-.5 16.8 0"/><path d="M8.8 6.4c.1-1.6.9-2.6 2.4-2.7h1.6c1.5.1 2.3 1.1 2.4 2.7"/></g><path d="M5.6 7.2c.4 4.3.9 8.7 1.3 12.1.2 1.2 1 1.9 2.2 1.9h5.8c1.2 0 2-.7 2.2-1.9.4-3.4.9-7.8 1.3-12.1"/></svg>
+                    <span>Eliminar</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Circle Compass: brújula alfabética lateral + puntero flotante -->
+  <div id="circleCompass" class="circle-compass" aria-label="Índice alfabético A-Z"></div>
+  <div id="compassBeacon" class="compass-beacon" aria-hidden="true">
+    <span class="compass-beacon-glyph">A</span>
+  </div>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="text/javascript" th:src="@{/js/math/Algoritmos.js}"></script>
+  <script type="text/javascript" th:src="@{/js/utils/avatar-resolver.js(v=5)}"></script>
+  <script type="text/javascript" th:src="@{/js/contacts-ui.js(v=5)}"></script>
+</body>
+</html>

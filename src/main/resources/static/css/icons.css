@@ -1,0 +1,500 @@
+/* =============================================================================
+ * icons.css
+ * Micro-animaciones en CSS puro estilo "Doodle Black" (inspiradas en
+ * lordicon.com/icons/doodle/black), activadas con :hover / :focus-visible / :active
+ * (continuación de static/style/pseudoclase.css).
+ * ============================================================================= */
+
+.doodle-icon,
+.lucide-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  vertical-align: -0.22em;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.doodle-icon-sm,
+.lucide-icon-sm {
+  width: 18px;
+  height: 18px;
+}
+
+/* Botones compactos de solo ícono (experiencia tipo app móvil) */
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-icon:active {
+  transform: scale(0.92);
+}
+
+.btn-with-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.media-item-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2px 0;
+}
+
+/* Estilo Doodle Black: tinta oscura (#17171c) sobre círculo claro tipo papel */
+.media-icon-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: #17171c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.media-item-row:hover .media-icon-badge {
+  background-color: #e5e7eb;
+  transform: scale(1.06);
+}
+
+/* --- Animaciones Doodle Black por pieza --- */
+
+/* 1. Bote de basura: la tapa salta y se inclina al pasar el cursor */
+.icon-trash .trash-lid {
+  transform-origin: 12px 6.5px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*:hover > .icon-trash .trash-lid,
+*:focus-visible > .icon-trash .trash-lid {
+  transform: translateY(-2.4px) rotate(-16deg);
+}
+
+/* 2. Lápiz doodle: escribe y dibuja el garabato */
+.icon-pencil .pencil-body {
+  transform-origin: 5px 19px;
+}
+
+.icon-pencil .pencil-scribble {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s ease;
+}
+
+*:hover > .icon-pencil .pencil-body,
+*:focus-visible > .icon-pencil .pencil-body {
+  animation: doodle-pencil-sketch 0.5s ease;
+}
+
+*:hover > .icon-pencil .pencil-scribble,
+*:focus-visible > .icon-pencil .pencil-scribble {
+  animation: doodle-scribble-draw 0.5s ease;
+}
+
+@keyframes doodle-pencil-sketch {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  25% { transform: rotate(-12deg) translate(1px, -1px); }
+  55% { transform: rotate(7deg) translate(-0.5px, 0.5px); }
+  80% { transform: rotate(-6deg); }
+}
+
+@keyframes doodle-scribble-draw {
+  0% { stroke-dashoffset: 12; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* 3. Ojo doodle: la pupila enfoca con rebote */
+.icon-eye .eye-pupil {
+  transform-origin: 12px 12px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*:hover > .icon-eye .eye-pupil,
+*:focus-visible > .icon-eye .eye-pupil {
+  transform: scale(1.26);
+}
+
+/* 4. Signo + doodle: giro elástico */
+.icon-plus {
+  transform-origin: 12px 12px;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*:hover > .icon-plus,
+*:focus-visible > .icon-plus {
+  transform: rotate(90deg) scale(1.08);
+}
+
+/* 5. Flecha volver */
+.icon-arrow-left .arrow-part {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*:hover > .icon-arrow-left .arrow-part,
+*:focus-visible > .icon-arrow-left .arrow-part {
+  transform: translateX(-3px);
+}
+
+/* 6. Cerrar sesión */
+.icon-logout .logout-arrow {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*:hover > .icon-logout .logout-arrow,
+*:focus-visible > .icon-logout .logout-arrow {
+  transform: translateX(3px);
+}
+
+/* 7. Teléfono doodle: timbre + ondas que pulsan */
+.icon-phone {
+  transform-origin: 12px 12px;
+}
+
+.icon-phone .phone-wave {
+  opacity: 0.35;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform-origin: 14px 9px;
+}
+
+*:hover > .icon-phone,
+.media-item-row:hover .icon-phone {
+  animation: doodle-phone-ring 0.48s ease;
+}
+
+*:hover > .icon-phone .phone-wave,
+.media-item-row:hover .icon-phone .phone-wave {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+@keyframes doodle-phone-ring {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-13deg); }
+  45% { transform: rotate(12deg); }
+  70% { transform: rotate(-7deg); }
+}
+
+/* 8. Correo doodle: solapa animada */
+.icon-mail .mail-flap {
+  transform-origin: 12px 7.2px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*:hover > .icon-mail .mail-flap,
+.media-item-row:hover .icon-mail .mail-flap {
+  transform: translateY(-1.3px) scaleY(0.84);
+}
+
+/* 9. Globo de mensaje / WhatsApp: los 3 puntos saltan en ola */
+*:hover > .icon-message .msg-dot-1,
+.media-item-row:hover .icon-message .msg-dot-1 {
+  animation: doodle-dot-hop 0.45s ease 0s;
+}
+
+*:hover > .icon-message .msg-dot-2,
+.media-item-row:hover .icon-message .msg-dot-2 {
+  animation: doodle-dot-hop 0.45s ease 0.1s;
+}
+
+*:hover > .icon-message .msg-dot-3,
+.media-item-row:hover .icon-message .msg-dot-3 {
+  animation: doodle-dot-hop 0.45s ease 0.2s;
+}
+
+@keyframes doodle-dot-hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.4px); }
+}
+
+/* 10. Pin de mapa doodle: rebote de gota */
+.icon-pin .pin-drop {
+  transform-origin: 12px 20px;
+}
+
+*:hover > .icon-pin .pin-drop,
+.media-item-row:hover .icon-pin .pin-drop {
+  animation: doodle-pin-bounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes doodle-pin-bounce {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-3.2px) scale(1.04); }
+}
+
+/* 11. Foto con montaña (doodle-black-54-image-mountain): el sol sube ligeramente */
+.icon-mountain .mountain-sun {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*:hover > .icon-mountain .mountain-sun,
+*:focus-visible > .icon-mountain .mountain-sun {
+  transform: translate(1.2px, -1.6px) scale(1.15);
+}
+
+/* 12. Copiar, check, usuario, lupa, cerrar */
+.icon-copy .copy-front,
+.icon-user,
+.icon-users,
+.icon-search,
+.icon-x {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 13. Engrane de ajustes: gira al pasar el cursor o al abrir su menú */
+.icon-settings {
+  transform-origin: 12px 12px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*:hover > .icon-settings,
+*:focus-visible > .icon-settings,
+[aria-expanded='true'] > .icon-settings {
+  transform: rotate(60deg);
+}
+
+.icon-settings .gear-hub {
+  transform-origin: 12px 12px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*:hover > .icon-settings .gear-hub,
+*:focus-visible > .icon-settings .gear-hub {
+  transform: scale(1.12);
+}
+
+.icon-check .check-stroke {
+  stroke-dasharray: 28;
+  animation: doodle-check-draw 0.3s ease forwards;
+}
+
+@keyframes doodle-check-draw {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+*:hover > .icon-copy .copy-front,
+*:focus-visible > .icon-copy .copy-front {
+  transform: translate(1.4px, -1.4px);
+}
+
+*:hover > .icon-user,
+*:hover > .icon-users {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+*:hover > .icon-x {
+  transform: rotate(90deg);
+}
+
+/* Barra inferior compacta tipo app móvil en pantallas chicas */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  body.has-app-nav {
+    padding-bottom: 64px;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    background-color: #ffffff;
+    border-top: 1px solid #dee2e6;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 58px;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  .mobile-bottom-nav a,
+  .mobile-bottom-nav button {
+    flex: 1 1 0;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: #495057;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .mobile-bottom-nav a.active {
+    color: #17171c;
+    font-weight: 600;
+  }
+}
+
+/* Avatar / foto de perfil circular (reemplaza la columna # de tabla).
+   Monograma estilo iOS Contacts: degradado profundo por tono, iniciales
+   blancas, anillo interior y sombra suave. */
+.contact-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+  background-color: #3d5a80;
+  background-image: linear-gradient(
+    155deg,
+    var(--avatar-from, #4d6b95) 0%,
+    var(--avatar-to, #1d3049) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(15, 23, 42, 0.18),
+    0 3px 8px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.contact-avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.contact-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.contact-avatar-lg {
+  width: 64px;
+  height: 64px;
+  font-size: 1.3rem;
+  letter-spacing: 0.005em;
+}
+
+.contact-avatar-preview {
+  width: 72px;
+  height: 72px;
+  font-size: 1.45rem;
+  letter-spacing: 0.005em;
+}
+
+.avatar-tone-0 { --avatar-from: #737373; --avatar-to: #272727; }
+.avatar-tone-1 { --avatar-from: #6b6b6b; --avatar-to: #212121; }
+.avatar-tone-2 { --avatar-from: #636363; --avatar-to: #171717; }
+.avatar-tone-3 { --avatar-from: #5a5a5a; --avatar-to: #131313; }
+.avatar-tone-4 { --avatar-from: #525252; --avatar-to: #0f0f0f; }
+.avatar-tone-5 { --avatar-from: #4a4a4a; --avatar-to: #0a0a0a; }
+
+/* Grafo interactivo de contactos (SVG nativo en perfil.html) */
+.contact-graph-box {
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.contact-graph-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.graph-edge {
+  stroke: #94a3b8;
+  transition: stroke 0.15s ease, stroke-opacity 0.15s ease;
+}
+
+.graph-edge-active {
+  stroke: #17171c;
+  stroke-opacity: 0.95 !important;
+}
+
+.graph-edge-dim {
+  stroke-opacity: 0.12 !important;
+}
+
+.graph-node {
+  cursor: grab;
+  transition: opacity 0.15s ease;
+}
+
+.graph-node:active {
+  cursor: grabbing;
+}
+
+.graph-node-dim {
+  opacity: 0.25;
+}
+
+.graph-node-active circle {
+  stroke: #17171c;
+  stroke-width: 2.5;
+}
+
+.graph-label {
+  font-size: 10.5px;
+  fill: #17171c;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.brand-logo {
+  height: 28px;
+  width: auto;
+  display: inline-block;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.navbar-brand:hover .brand-logo {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+/* Accesibilidad: respetar preferencia del sistema de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .doodle-icon,
+  .doodle-icon *,
+  .lucide-icon,
+  .lucide-icon *,
+  .btn-icon,
+  .brand-logo {
+    animation: none !important;
+    transition: none !important;
+  }
+}

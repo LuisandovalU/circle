@@ -1,0 +1,130 @@
+/* =============================================================================
+ * tables.css
+ * Basado en static/style/table.css y static/style/pseudoclase.css
+ * del repositorio 27-1-programacion-web-5cm52 (tr.odd, tr.odd + tr, :hover, :last-child).
+ * ============================================================================= */
+
+.agenda-table {
+  width: 100%;
+  background-color: #ffffff;
+  border-collapse: collapse;
+}
+
+.agenda-table thead th {
+  background-color: #e9ecef;
+  color: #212529;
+  font-weight: 600;
+  border-bottom: 2px solid #dee2e6;
+}
+
+/* Combinador de filas alternas de static/style/table.css */
+.agenda-table tbody tr.odd {
+  background-color: #ffffff;
+}
+
+.agenda-table tbody tr.odd + tr {
+  background-color: #f1f3f5;
+}
+
+/* Pseudo-clases de static/style/pseudoclase.css */
+.agenda-table tbody tr:hover {
+  background-color: #e7f1ff;
+}
+
+.agenda-table tbody tr:last-child td {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.agenda-table tfoot td {
+  background-color: #f8f9fa;
+  color: #495057;
+  font-size: 0.9rem;
+}
+
+.agenda-table tfoot td:last-child {
+  font-weight: 600;
+}
+
+/* =============================================================================
+ * Medios de contacto del detalle: en móvil se muestran como tarjetas para
+ * evitar el desborde horizontal de la tabla y dejar siempre visibles las
+ * acciones (copiar, editar, eliminar).
+ * ============================================================================= */
+
+.medios-table tbody td {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+  .medios-table thead {
+    display: none;
+  }
+
+  .medios-table,
+  .medios-table tbody,
+  .medios-table tfoot,
+  .medios-table tr,
+  .medios-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .medios-table {
+    border: 0;
+  }
+
+  .medios-table tbody tr,
+  .medios-table tbody tr.odd,
+  .medios-table tbody tr.odd + tr,
+  .medios-table tbody tr:hover {
+    margin-bottom: 0.6rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+  }
+
+  .medios-table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .medios-table tbody td:first-child {
+    color: #495057;
+    font-weight: 600;
+  }
+
+  .medios-table tbody td:nth-child(2) {
+    margin-top: 0.35rem;
+  }
+
+  .medios-table tbody td:last-child {
+    margin-top: 0.6rem;
+  }
+
+  .medios-table tbody td:last-child > .d-inline-flex {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem !important;
+  }
+
+  .medios-table tfoot tr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.15rem 0;
+  }
+
+  .medios-table tfoot td {
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  .medios-table tfoot td:last-child {
+    text-align: right;
+  }
+}

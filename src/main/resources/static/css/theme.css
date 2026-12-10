@@ -1,0 +1,130 @@
+/* =============================================================================
+ * main.css
+ * Basado en static/style/main.css del repositorio 27-1-programacion-web-5cm52
+ * integrado con Bootstrap 5 (tema claro estándar).
+ * ============================================================================= */
+
+body {
+  background-color: #f8f9fa;
+  color: #212529;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Contenedor principal de páginas privadas */
+.page-container {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* Contenedor centrado para login y registro */
+.auth-container {
+  max-width: 480px;
+  margin: 2.5rem auto;
+}
+
+/* Selectores simples y combinadores (referencia a static/style/main.css) */
+#principal {
+  color: #198754;
+}
+
+.info {
+  color: #495057;
+  font-size: 0.95rem;
+}
+
+div > .info {
+  margin-bottom: 0.5rem;
+}
+
+.info ~ p {
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+/* Enlaces */
+a:hover {
+  cursor: pointer;
+}
+
+/* Tarjeta simple para el detalle de contacto */
+.contacto-ficha {
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+  padding: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.contacto-ficha dt {
+  color: #6c757d;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.contacto-ficha dd {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+/* Contactos relacionados: evita desborde con nombres largos */
+#seccionSimilares .list-group-item {
+  overflow-wrap: anywhere;
+}
+
+#seccionSimilares .list-group-item > a {
+  min-width: 0;
+}
+
+#seccionSimilares .list-group-item > a > span {
+  min-width: 0;
+}
+
+footer.site-footer {
+  background-color: #ffffff;
+  border-top: 1px solid #dee2e6;
+  color: #6c757d;
+  font-size: 0.85rem;
+  padding: 0.85rem 0;
+  margin-top: 2rem;
+}
+
+/* Marca minimalista: en móvil el logo queda centrado y el menú a la derecha */
+@media (max-width: 767.98px) {
+  .navbar > .container {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+
+  .navbar .navbar-brand {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    margin: 0;
+    transform: none;
+  }
+
+  .navbar .navbar-toggler,
+  .navbar > .container > a.btn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    margin-left: 0;
+  }
+
+  .navbar .navbar-collapse {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .navbar-brand:hover .brand-logo {
+    transform: scale(1.08);
+  }
+}

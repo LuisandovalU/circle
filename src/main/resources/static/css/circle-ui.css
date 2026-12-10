@@ -1,0 +1,573 @@
+/* =============================================================================
+ * circle-ui.css
+ * Mejoras de UX minimalistas para Circle:
+ *  - Logo solo ícono centrado en versión móvil
+ *  - Botón de ajustes (tuerca) animado para acciones CRUD en dropdown
+ *  - Directorio agrupado A-Z + brújula alfabética lateral (Circle Compass)
+ *    con onda magnética al deslizar, puntero flotante que sigue la letra
+ *    y pulso suave al llegar a la sección destino
+ * ============================================================================= */
+
+/* Navbar minimalista: logo centrado en móvil */
+.circle-navbar .navbar-brand {
+  padding: 0.25rem 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 767.98px) {
+  .circle-navbar .container {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    min-height: 48px;
+  }
+
+  .circle-navbar .navbar-brand {
+    position: static;
+    transform: none;
+    grid-column: 2;
+    justify-self: center;
+    margin: 0;
+  }
+
+  .circle-navbar .navbar-collapse,
+  .circle-navbar .navbar-toggler {
+    display: none !important;
+  }
+}
+
+/* =============================================================================
+ * Navegación flotante en escritorio (cápsula superior de marca + dock inferior)
+ * ============================================================================= */
+@media (min-width: 768px) {
+  body.has-app-nav {
+    padding-top: 72px;
+    padding-bottom: 92px;
+  }
+}
+
+.circle-brand-pill {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1030;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px rgba(13, 11, 22, 0.08), 0 8px 24px rgba(15, 23, 42, 0.08);
+  text-decoration: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.circle-brand-pill:hover {
+  transform: translateX(-50%) translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(13, 11, 22, 0.14), 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+
+.circle-brand-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #17171c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.circle-brand-badge img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+
+.circle-dock {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0 16px 20px;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1030;
+}
+
+.circle-dock-capsule {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 0 0 1px rgba(13, 11, 22, 0.1), 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+.circle-dock-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgba(13, 11, 22, 0.7);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.circle-dock-link:hover {
+  color: #0d0b16;
+  background-color: rgba(13, 11, 22, 0.05);
+}
+
+.circle-dock-link.is-active {
+  color: #0d0b16;
+  background-color: rgba(13, 11, 22, 0.09);
+}
+
+.circle-dock-sep {
+  width: 1px;
+  height: 18px;
+  background-color: rgba(13, 11, 22, 0.12);
+  margin: 0 5px;
+}
+
+.circle-dock-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #0d0b16;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px #0d0b16;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.circle-dock-cta:hover {
+  background-color: #0d0b16;
+  color: #ffffff;
+}
+
+.circle-dock-arrow {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.circle-dock-cta:hover .circle-dock-arrow {
+  transform: translate(1.5px, -1.5px);
+}
+
+/* Ícono de tuerca / ajustes (Doodle Black) con giro suave al abrir */
+.icon-gear {
+  transform-origin: 12px 12px;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-gear:hover .icon-gear,
+.btn-gear[aria-expanded="true"] .icon-gear {
+  transform: rotate(65deg);
+}
+
+.dropdown-menu-crud {
+  min-width: 165px;
+  border-radius: 0.65rem;
+  border: 1px solid #dee2e6;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+  padding: 0.35rem;
+}
+
+.dropdown-menu-crud .dropdown-item {
+  border-radius: 0.45rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.65rem;
+}
+
+/* Directorio agrupado por letra */
+.contacts-stage {
+  position: relative;
+  padding-right: 34px;
+}
+
+.directory-section {
+  margin-bottom: 1.25rem;
+  scroll-margin-top: 12px;
+}
+
+.directory-letter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #f8f9fa;
+  color: #17171c;
+  font-weight: 700;
+  font-size: 0.84rem;
+  letter-spacing: 0.05em;
+  padding: 0.42rem 0.9rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.65rem 0.65rem 0 0;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.directory-letter-bar.letter-jump-pulse {
+  background-color: #17171c;
+  border-color: #17171c;
+  color: #ffffff;
+}
+
+.directory-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-top: none;
+  border-radius: 0 0 0.7rem 0.7rem;
+  overflow: visible;
+}
+
+.directory-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid #f1f3f5;
+  transition: background-color 0.15s ease;
+}
+
+.directory-row:last-child {
+  border-bottom: none;
+}
+
+.directory-row:hover {
+  background-color: #f8f9fa;
+}
+
+.directory-row-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  text-decoration: none;
+  color: inherit;
+}
+
+.directory-row-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.directory-row-name {
+  font-weight: 600;
+  color: #17171c;
+  line-height: 1.25;
+}
+
+.directory-row-meta {
+  font-size: 0.83rem;
+  color: #6c757d;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2px;
+}
+
+/* =============================================================================
+ * Circle Compass: barra alfabética lateral minimalista y fluida
+ *  - Ultraligera y transparente en reposo (sin contenedor pesado)
+ *  - Al acercar el cursor o arrastrar, aparece un vidrio translúcido sutil
+ *  - Botones 18x18 circulares perfectos con onda magnética en letras vecinas
+ *  - Puntero flotante (compass-beacon) que sigue la altura exacta de la letra
+ * ============================================================================= */
+.circle-compass {
+  position: fixed;
+  right: 8px;
+  top: 52%;
+  transform: translateY(-50%);
+  z-index: 1020;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 3px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.circle-compass:hover,
+.circle-compass.is-scrubbing {
+  background-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(23, 23, 28, 0.08);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.compass-key {
+  border: none;
+  background: transparent;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0;
+  color: #cbd5e1;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transform: translateX(0) scale(1);
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.compass-key.has-items {
+  color: #334155;
+  cursor: pointer;
+}
+
+.compass-key.has-items.is-active {
+  background-color: #17171c;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Onda magnética al deslizar o pasar el puntero */
+.compass-key.has-items.wave-near {
+  transform: translateX(-3px) scale(1.1);
+  color: #17171c;
+}
+
+.compass-key.has-items.wave-focus {
+  transform: translateX(-7px) scale(1.26);
+  background-color: #17171c;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(23, 23, 28, 0.22);
+}
+
+/* Puntero flotante (gotita) que sigue la posición vertical de la letra actual */
+.compass-beacon {
+  position: fixed;
+  right: 42px;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50% 50% 6px 50%;
+  background-color: #17171c;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1040;
+  transform: translateY(-50%) rotate(-45deg) scale(0.72);
+  transition:
+    opacity 0.16s ease,
+    top 0.08s linear,
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.compass-beacon-glyph {
+  display: inline-block;
+  transform: rotate(45deg);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.compass-beacon.is-visible {
+  opacity: 1;
+  transform: translateY(-50%) rotate(-45deg) scale(1);
+}
+
+@media (max-height: 680px) {
+  .circle-compass {
+    gap: 0;
+    padding: 4px 2px;
+  }
+
+  .compass-key {
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+    line-height: 16px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .contacts-stage {
+    padding-right: 26px;
+  }
+
+  .circle-compass {
+    right: 3px;
+  }
+
+  .compass-beacon {
+    right: 34px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-gear,
+  .directory-letter-bar,
+  .circle-compass,
+  .compass-key,
+  .compass-beacon {
+    transition: none !important;
+  }
+}
+
+/* =============================================================================
+ * Ficha de detalle: foto de perfil grande + acciones directas + mini mapa
+ * ============================================================================= */
+.contact-avatar-xl {
+  width: 96px;
+  height: 96px;
+  font-size: 2rem;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+}
+
+@media (max-width: 575.98px) {
+  .contact-avatar-xl {
+    width: 76px;
+    height: 76px;
+    font-size: 1.6rem;
+  }
+}
+
+.method-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.method-action-link {
+  color: #17171c;
+  font-weight: 500;
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.method-action-link:hover {
+  text-decoration: underline;
+}
+
+.method-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #17171c;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.method-action-pill:hover {
+  background-color: #17171c;
+  border-color: #17171c;
+  color: #ffffff;
+}
+
+.method-action-pill-wa:hover {
+  background-color: #198754;
+  border-color: #198754;
+  color: #ffffff;
+}
+
+.contact-map-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background-color: #ffffff;
+  max-width: 460px;
+}
+
+.contact-map-frame {
+  width: 100%;
+  height: 160px;
+  background-color: #f1f3f5;
+}
+
+.contact-map-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.contact-map-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
+  background-color: #f8f9fa;
+  border-top: 1px solid #e5e7eb;
+}
+
+.contact-map-meta {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.contact-map-place {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #17171c;
+  line-height: 1.25;
+}
+
+.contact-map-street {
+  font-size: 0.76rem;
+  color: #6c757d;
+  line-height: 1.3;
+}
