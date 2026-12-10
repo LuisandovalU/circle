@@ -51,6 +51,19 @@ public class ContactsCrtl {
         return "contacts/index";
     }
 
+    @GetMapping("/map")
+    public String showMap(Model model, HttpSession session) {
+        var user = (User) session.getAttribute("usuarioSesion");
+        List<ContactDto> contactDtos = contactsBs.getContacts(user.getId())
+                .stream()
+                .map(ContactDto::fromEntity)
+                .toList();
+
+        model.addAttribute("contacts", contactDtos);
+        model.addAttribute(ATTR_ACTIVE_PAGE, "map");
+        return "contacts/map";
+    }
+
     @GetMapping("/new")
     public String showNewForm(Model model) {
         model.addAttribute("contactDto", ContactDto.builder().build());
