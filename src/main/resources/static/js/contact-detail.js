@@ -110,7 +110,7 @@ function renderAddressMethod(cell, address) {
       <div class="contact-map-frame">
         <iframe
           src="${fallbackEmbedUrl}"
-          title="Mapa de ${safeAddress}"
+          aria-label="Mapa de ${safeAddress}"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
           allowfullscreen>

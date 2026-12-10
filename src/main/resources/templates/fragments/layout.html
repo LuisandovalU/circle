@@ -10,7 +10,7 @@
   <link rel="stylesheet" type="text/css" th:href="@{/css/forms.css}" />
   <link rel="stylesheet" type="text/css" th:href="@{/css/tables.css}" />
   <link rel="stylesheet" type="text/css" th:href="@{/css/icons.css}" />
-  <link rel="stylesheet" type="text/css" th:href="@{/css/circle-ui.css(v=14)}" />
+  <link rel="stylesheet" type="text/css" th:href="@{/css/circle-ui.css(v=15)}" />
 </head>
 <body>
 
@@ -152,9 +152,15 @@
     </script>
   </div>
 
-  <footer th:fragment="footer" class="site-footer">
-    <div class="container text-center">
-      Circle · Programación Web · 5CM52
+  <footer th:fragment="footer" class="site-footer circle-footer">
+    <div class="container">
+      <div class="circle-footer-inner">
+        <span class="circle-footer-brand">
+          <span class="circle-footer-dot" aria-hidden="true"></span>
+          <span>Circle</span>
+        </span>
+        <span class="circle-footer-meta">Programación Web · 5CM52</span>
+      </div>
     </div>
   </footer>
 
