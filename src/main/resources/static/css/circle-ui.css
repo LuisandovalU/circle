@@ -213,6 +213,309 @@
   padding-right: 34px;
 }
 
+/* =============================================================================
+ * Intro flagship de Circle (cabecera social + tira rápida + buscador cápsula)
+ * ============================================================================= */
+.circle-intro {
+  padding-right: 34px;
+  margin-bottom: 1.15rem;
+}
+
+.circle-intro-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.circle-intro-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  margin-bottom: 0.15rem;
+}
+
+.circle-intro-title {
+  font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  line-height: 1.08;
+  margin: 0 0 0.45rem;
+}
+
+.circle-intro-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.circle-avatar-stack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.circle-stack-item {
+  width: 24px;
+  height: 24px;
+  font-size: 0.6rem;
+  border: 2px solid #f8f9fa;
+  margin-left: -7px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+
+.circle-stack-item:first-child {
+  margin-left: 0;
+}
+
+.circle-intro-count {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.circle-intro-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.btn-intro-primary,
+.btn-intro-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  height: 40px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-intro-primary svg,
+.btn-intro-ghost svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-intro-primary {
+  background-color: #17171c;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+}
+
+.btn-intro-primary:hover {
+  background-color: #000000;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-intro-ghost {
+  background-color: #ffffff;
+  color: #17171c;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+
+.btn-intro-ghost:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+/* Tira horizontal rápida de avatares (acceso 1 toque estilo app social) */
+.circle-quick-rail {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  overflow-x: auto;
+  padding: 0.2rem 0.15rem 0.35rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.circle-quick-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.circle-quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  width: 60px;
+  flex: 0 0 auto;
+  text-decoration: none;
+  color: #334155;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.circle-quick-item:hover {
+  transform: translateY(-3px);
+  color: #0f172a;
+}
+
+.circle-quick-ring {
+  padding: 2.5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0f172a 0%, #64748b 100%);
+  display: inline-flex;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.circle-quick-avatar {
+  width: 50px;
+  height: 50px;
+  font-size: 0.92rem;
+  border: 2.5px solid #ffffff;
+}
+
+.circle-quick-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Buscador cápsula estilo Spotlight / X + chips horizontales */
+.circle-search-bar {
+  padding-right: 34px;
+  margin-bottom: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.circle-search-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 46px;
+  padding: 0 0.75rem 0 1rem;
+  border-radius: 999px;
+  background-color: #eef1f5;
+  border: 1.5px solid transparent;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.circle-search-pill:focus-within {
+  background-color: #ffffff;
+  border-color: #17171c;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+.circle-search-icon {
+  width: 18px;
+  height: 18px;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.circle-search-pill:focus-within .circle-search-icon {
+  color: #17171c;
+}
+
+.circle-search-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  font-size: 0.94rem;
+  color: #0f172a;
+}
+
+.circle-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.circle-search-clear {
+  border: none;
+  background: rgba(15, 23, 42, 0.08);
+  color: #334155;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.circle-search-clear svg {
+  width: 13px;
+  height: 13px;
+}
+
+.circle-search-clear:hover {
+  background: #17171c;
+  color: #ffffff;
+}
+
+.circle-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0.1rem 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.circle-filter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.circle-filter-chip {
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background-color: #ffffff;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.34rem 0.82rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.circle-filter-chip:hover {
+  border-color: rgba(15, 23, 42, 0.28);
+  color: #0f172a;
+}
+
+.circle-filter-chip.is-active {
+  background-color: #17171c;
+  border-color: #17171c;
+  color: #ffffff;
+}
+
+@media (max-width: 575.98px) {
+  .circle-intro,
+  .circle-search-bar {
+    padding-right: 26px;
+  }
+
+  .btn-intro-primary,
+  .btn-intro-ghost {
+    height: 36px;
+    padding: 0 0.82rem;
+    font-size: 0.8rem;
+  }
+}
+
 .directory-section {
   margin-bottom: 1.25rem;
   scroll-margin-top: 12px;

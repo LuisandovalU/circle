@@ -11,6 +11,7 @@
 function initCircleDirectory() {
   const inputSearch = document.getElementById('inputSearchContacts');
   const selectType = document.getElementById('selectTypeFilter');
+  const filterChips = Array.from(document.querySelectorAll('#typeFilterChips .circle-filter-chip'));
   const btnClear = document.getElementById('btnClearSearch');
   const hintBox = document.getElementById('searchApproxHint');
   const emptyFiltered = document.getElementById('emptyFilteredState');
@@ -271,15 +272,46 @@ function initCircleDirectory() {
     updateActiveOnScroll();
   }
 
-  if (inputSearch) inputSearch.addEventListener('input', applyFilters);
-  if (selectType) selectType.addEventListener('change', applyFilters);
-  if (btnClear) {
-    btnClear.addEventListener('click', () => {
-      if (inputSearch) inputSearch.value = '';
-      if (selectType) selectType.value = '-1';
+  function updateClearButton() {
+    if (!btnClear) return;
+    const hasQuery = inputSearch && inputSearch.value.trim().length > 0;
+    const hasFilter = selectType && selectType.value !== '-1';
+    btnClear.classList.toggle('d-none', !hasQuery && !hasFilter);
+  }
+
+  if (inputSearch) {
+    inputSearch.addEventListener('input', () => {
+      updateClearButton();
       applyFilters();
     });
   }
+
+  if (selectType) selectType.addEventListener('change', applyFilters);
+
+  filterChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const typeId = chip.getAttribute('data-type-id') || '-1';
+      if (selectType) selectType.value = typeId;
+      filterChips.forEach((c) => c.classList.toggle('is-active', c === chip));
+      updateClearButton();
+      applyFilters();
+    });
+  });
+
+  if (btnClear) {
+    btnClear.addEventListener('click', () => {
+      if (inputSearch) {
+        inputSearch.value = '';
+        inputSearch.focus();
+      }
+      if (selectType) selectType.value = '-1';
+      filterChips.forEach((c) => c.classList.toggle('is-active', c.getAttribute('data-type-id') === '-1'));
+      updateClearButton();
+      applyFilters();
+    });
+  }
+
+  updateClearButton();
 }
 
 document.addEventListener('DOMContentLoaded', initCircleDirectory);
