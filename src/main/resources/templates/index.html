@@ -20,9 +20,9 @@
         </div>
 
         <div class="auth-showcase-bottom">
-          <h2 class="auth-showcase-headline">Tu red, en un solo lugar.</h2>
+          <h2 class="auth-showcase-headline">Tu círculo, en un solo lugar.</h2>
           <p class="auth-showcase-sub">
-            Organiza tus contactos, explóralos en mapa interactivo y conéctate en un toque.
+            Organiza tus contactos, explóralos en un mapa interactivo y conéctate en un toque.
           </p>
         </div>
       </div>
@@ -41,24 +41,54 @@
 
         <div th:replace="~{fragments/layout :: alerts}"></div>
 
-        <form th:action="@{/}" th:object="${usuarioDto}" method="POST" class="auth-clean-form" novalidate>
+        <form th:action="@{/}" th:object="${usuarioDto}" method="POST" class="auth-clean-form" id="loginForm" novalidate>
           <div class="mb-3">
             <label for="username" class="form-label fw-semibold small text-secondary">Usuario</label>
-            <input type="text" id="username" th:field="*{username}" class="form-control form-control-lg auth-input"
-                   th:classappend="${#fields.hasErrors('username')} ? ' is-invalid'"
-                   maxlength="50" autocomplete="username" placeholder="Tu usuario" />
+            <div class="auth-field-wrap" th:classappend="${#fields.hasErrors('username')} ? ' is-invalid-wrap'">
+              <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/>
+              </svg>
+              <input type="text" id="username" th:field="*{username}" class="auth-field-input"
+                     maxlength="50" autocomplete="username" placeholder="Tu usuario" />
+            </div>
             <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error-message message-visible mt-1"></p>
           </div>
 
-          <div class="mb-4">
+          <div class="mb-3">
             <label for="password" class="form-label fw-semibold small text-secondary">Contraseña</label>
-            <input type="password" id="password" th:field="*{password}" class="form-control form-control-lg auth-input"
-                   th:classappend="${#fields.hasErrors('password')} ? ' is-invalid'"
-                   maxlength="256" autocomplete="current-password" placeholder="••••••••" />
+            <div class="auth-field-wrap" th:classappend="${#fields.hasErrors('password')} ? ' is-invalid-wrap'">
+              <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+                <path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>
+              </svg>
+              <input type="password" id="password" th:field="*{password}" class="auth-field-input"
+                     maxlength="256" autocomplete="current-password" placeholder="••••••••" />
+              <button type="button" id="togglePasswordBtn" class="auth-eye-btn" aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                <svg id="eyeIconShow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="eyeIconHide" class="d-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.2 0 10 8 10 8a17.5 17.5 0 0 1-3.3 4.3"/>
+                  <path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/>
+                  <path d="M6.6 6.6A17.6 17.6 0 0 0 2 12s3.8 8 10 8a10.6 10.6 0 0 0 5.4-1.5"/>
+                  <path d="m2 2 20 20"/>
+                </svg>
+              </button>
+            </div>
             <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error-message message-visible mt-1"></p>
           </div>
 
-          <button type="submit" class="btn btn-dark btn-lg w-100 rounded-pill fw-semibold">
+          <div class="auth-meta-row mb-4">
+            <label class="auth-remember-label" for="rememberAccount">
+              <input type="checkbox" id="rememberAccount" class="auth-checkbox" />
+              <span>Recordar mi cuenta</span>
+            </label>
+            <button type="button" id="btnForgotHint" class="auth-forgot-link">Olvidé mi contraseña</button>
+          </div>
+
+          <button type="submit" class="auth-submit-btn w-100">
             Ingresar
           </button>
         </form>
@@ -71,6 +101,70 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script type="text/javascript" th:src="@{/js/circle-glyph-intro.js(v=12)}"></script>
+  <script type="text/javascript" th:src="@{/js/circle-glyph-intro.js(v=18)}"></script>
+  <script>
+    (() => {
+      const REMEMBER_KEY = 'circle_remember_username_v1';
+      const userInput = document.getElementById('username');
+      const passInput = document.getElementById('password');
+      const rememberCb = document.getElementById('rememberAccount');
+      const toggleBtn = document.getElementById('togglePasswordBtn');
+      const eyeShow = document.getElementById('eyeIconShow');
+      const eyeHide = document.getElementById('eyeIconHide');
+      const loginForm = document.getElementById('loginForm');
+      const forgotBtn = document.getElementById('btnForgotHint');
+
+      // Restaurar usuario recordado si aplica
+      try {
+        const saved = localStorage.getItem(REMEMBER_KEY);
+        if (saved && userInput && !userInput.value) {
+          userInput.value = saved;
+          if (rememberCb) rememberCb.checked = true;
+        }
+      } catch (e) {}
+
+      if (loginForm) {
+        loginForm.addEventListener('submit', () => {
+          try {
+            if (rememberCb && rememberCb.checked && userInput && userInput.value.trim()) {
+              localStorage.setItem(REMEMBER_KEY, userInput.value.trim());
+            } else {
+              localStorage.removeItem(REMEMBER_KEY);
+            }
+          } catch (e) {}
+        });
+      }
+
+      if (toggleBtn && passInput) {
+        toggleBtn.addEventListener('click', () => {
+          const showing = passInput.type === 'text';
+          passInput.type = showing ? 'password' : 'text';
+          if (eyeShow) eyeShow.classList.toggle('d-none', !showing);
+          if (eyeHide) eyeHide.classList.toggle('d-none', showing);
+          toggleBtn.setAttribute('aria-label', showing ? 'Mostrar contraseña' : 'Ocultar contraseña');
+        });
+      }
+
+      if (forgotBtn) {
+        forgotBtn.addEventListener('click', () => {
+          let stack = document.querySelector('.circle-toast-stack');
+          if (!stack) {
+            stack = document.createElement('div');
+            stack.className = 'circle-toast-stack';
+            document.body.appendChild(stack);
+          }
+          const toast = document.createElement('div');
+          toast.className = 'circle-toast circle-toast-success';
+          toast.setAttribute('role', 'status');
+          toast.innerHTML = '<span class="circle-toast-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 12v4"/></svg></span><span class="circle-toast-text">Puedes crear una cuenta nueva o pedir al administrador restablecer tu acceso.</span>';
+          stack.appendChild(toast);
+          setTimeout(() => {
+            toast.classList.add('is-leaving');
+            setTimeout(() => toast.remove(), 240);
+          }, 4200);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
