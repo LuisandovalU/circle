@@ -1,50 +1,76 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head th:replace="~{fragments/layout :: head('Sign In')}"></head>
-<body>
-  <nav th:replace="~{fragments/layout :: publicNavbar(@{/register/new}, 'Crear cuenta')}"></nav>
+<body class="auth-split-body">
+  <main class="auth-split-layout">
+    <!-- Panel visual generativo: logo de Circle dibujado con signos y estelas -->
+    <section class="auth-showcase" aria-label="Presentación visual de Circle">
+      <canvas class="glyph-stage-canvas"
+              data-circle-glyph-intro
+              data-glyph-mode="hero"
+              th:attr="data-logo-src=@{/img/logo.png}"
+              aria-hidden="true"></canvas>
 
-  <main class="container">
-    <div class="auth-container">
-      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="auth-showcase-overlay">
+        <div class="auth-showcase-top">
+          <span class="circle-brand-badge">
+            <img th:src="@{/img/logo.png}" alt="Circle" />
+          </span>
+          <span class="auth-showcase-tag">CIRCLE · 5CM52</span>
+        </div>
 
-      <section class="form form-stacked">
-        <h1 class="form-title">Ingresar</h1>
+        <div class="auth-showcase-bottom">
+          <h2 class="auth-showcase-headline">Tu red, en un solo lugar.</h2>
+          <p class="auth-showcase-sub">
+            Organiza tus contactos, explóralos en mapa interactivo y conéctate en un toque.
+          </p>
+        </div>
+      </div>
+    </section>
 
-        <form th:action="@{/}" th:object="${usuarioDto}" method="POST" novalidate>
-          <div class="form-row">
-            <label for="username" class="form-label required">Usuario</label>
-            <div class="form-input">
-              <input type="text" id="username" th:field="*{username}" class="form-control"
-                     th:classappend="${#fields.hasErrors('username')} ? ' input-error'"
-                     maxlength="50" autocomplete="username" />
-              <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error-message message-visible"></p>
-            </div>
+    <!-- Panel de acceso minimalista -->
+    <section class="auth-panel">
+      <div class="auth-panel-inner">
+        <div class="auth-panel-header">
+          <span class="auth-mobile-badge d-lg-none">
+            <img th:src="@{/img/logo.png}" alt="Circle" />
+          </span>
+          <h1 class="auth-panel-title">Bienvenido</h1>
+          <p class="auth-panel-subtitle">Inicia sesión para abrir tu círculo de contactos.</p>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <form th:action="@{/}" th:object="${usuarioDto}" method="POST" class="auth-clean-form" novalidate>
+          <div class="mb-3">
+            <label for="username" class="form-label fw-semibold small text-secondary">Usuario</label>
+            <input type="text" id="username" th:field="*{username}" class="form-control form-control-lg auth-input"
+                   th:classappend="${#fields.hasErrors('username')} ? ' is-invalid'"
+                   maxlength="50" autocomplete="username" placeholder="Tu usuario" />
+            <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error-message message-visible mt-1"></p>
           </div>
 
-          <div class="form-row">
-            <label for="password" class="form-label required">Contraseña</label>
-            <div class="form-input">
-              <input type="password" id="password" th:field="*{password}" class="form-control"
-                     th:classappend="${#fields.hasErrors('password')} ? ' input-error'"
-                     maxlength="256" autocomplete="current-password" />
-              <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error-message message-visible"></p>
-            </div>
+          <div class="mb-4">
+            <label for="password" class="form-label fw-semibold small text-secondary">Contraseña</label>
+            <input type="password" id="password" th:field="*{password}" class="form-control form-control-lg auth-input"
+                   th:classappend="${#fields.hasErrors('password')} ? ' is-invalid'"
+                   maxlength="256" autocomplete="current-password" placeholder="••••••••" />
+            <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error-message message-visible mt-1"></p>
           </div>
 
-          <div class="form-action">
-            <button type="submit" class="btn btn-dark w-100">Ingresar</button>
-          </div>
+          <button type="submit" class="btn btn-dark btn-lg w-100 rounded-pill fw-semibold">
+            Ingresar
+          </button>
         </form>
 
-        <p class="text-center mt-3 mb-0 small text-muted">
-          ¿No tienes cuenta? <a th:href="@{/register/new}">Regístrate aquí</a>
+        <p class="text-center mt-4 mb-0 small text-muted">
+          ¿Nuevo en Circle? <a th:href="@{/register/new}" class="fw-semibold text-dark text-decoration-none">Crear cuenta →</a>
         </p>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
-  <footer th:replace="~{fragments/layout :: footer}"></footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="text/javascript" th:src="@{/js/circle-glyph-intro.js(v=12)}"></script>
 </body>
 </html>

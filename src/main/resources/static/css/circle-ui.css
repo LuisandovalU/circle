@@ -1351,3 +1351,274 @@ body.map-page-body .circle-navbar {
   max-width: 340px;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
 }
+
+/* =============================================================================
+ * Intro generativa de glifos: Login split-screen + Banner hero de Contactos
+ * ============================================================================= */
+body.auth-split-body {
+  margin: 0;
+  background-color: #ffffff;
+  min-height: 100dvh;
+}
+
+.auth-split-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  min-height: 100dvh;
+}
+
+.auth-showcase {
+  position: relative;
+  background-color: #141417;
+  overflow: hidden;
+  min-height: 100dvh;
+}
+
+.glyph-stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.auth-showcase-overlay {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem 2.25rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(20, 20, 23, 0.55) 0%, rgba(20, 20, 23, 0.05) 38%, rgba(20, 20, 23, 0.82) 100%);
+}
+
+.auth-showcase-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.auth-showcase-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(248, 250, 252, 0.72);
+}
+
+.auth-showcase-headline {
+  font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #f8fafc;
+  margin: 0 0 0.45rem;
+}
+
+.auth-showcase-sub {
+  font-size: 0.94rem;
+  color: rgba(248, 250, 252, 0.7);
+  max-width: 420px;
+  margin: 0;
+}
+
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 2rem;
+  background-color: #ffffff;
+}
+
+.auth-panel-inner {
+  width: 100%;
+  max-width: 360px;
+}
+
+.auth-panel-header {
+  margin-bottom: 1.75rem;
+}
+
+.auth-mobile-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #17171c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.85rem;
+}
+
+.auth-mobile-badge img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.auth-panel-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  margin: 0 0 0.25rem;
+}
+
+.auth-panel-subtitle {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.auth-input {
+  border-radius: 0.85rem;
+  background-color: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  font-size: 0.95rem;
+}
+
+.auth-input:focus {
+  background-color: #ffffff;
+  border-color: #17171c;
+  box-shadow: 0 0 0 3px rgba(23, 23, 28, 0.08);
+}
+
+@media (max-width: 991.98px) {
+  .auth-split-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-showcase {
+    min-height: 270px;
+    height: 36dvh;
+  }
+
+  .auth-showcase-overlay {
+    padding: 1.25rem 1.35rem;
+  }
+
+  .auth-showcase-sub {
+    display: none;
+  }
+
+  .auth-panel {
+    padding: 1.75rem 1.35rem 2.5rem;
+  }
+}
+
+/* Banner hero oscuro dentro de /contacts con la animación generativa del logo */
+.circle-hero-banner {
+  position: relative;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background-color: #141417;
+  min-height: 176px;
+  margin-bottom: 0.95rem;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+}
+
+.circle-hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.circle-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, rgba(20, 20, 23, 0.92) 0%, rgba(20, 20, 23, 0.72) 48%, rgba(20, 20, 23, 0.15) 100%);
+  pointer-events: none;
+}
+
+.circle-hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 1.4rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 176px;
+}
+
+.circle-hero-banner .circle-intro-eyebrow {
+  color: rgba(248, 250, 252, 0.65);
+}
+
+.circle-hero-banner .circle-intro-title {
+  color: #ffffff;
+}
+
+.circle-hero-banner .circle-intro-count {
+  color: rgba(248, 250, 252, 0.78);
+}
+
+.circle-hero-banner .circle-stack-item {
+  border-color: #141417;
+}
+
+.btn-hero-light,
+.btn-hero-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  height: 38px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+.btn-hero-light svg,
+.btn-hero-glass svg {
+  width: 15px;
+  height: 15px;
+}
+
+.btn-hero-light {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.btn-hero-light:hover {
+  background-color: #f1f5f9;
+  color: #000000;
+  transform: translateY(-1px);
+}
+
+.btn-hero-glass {
+  background-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.btn-hero-glass:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 575.98px) {
+  .circle-hero-banner {
+    min-height: 158px;
+    border-radius: 1rem;
+  }
+
+  .circle-hero-content {
+    padding: 1.1rem 1.15rem;
+    min-height: 158px;
+  }
+
+  .circle-hero-scrim {
+    background: linear-gradient(180deg, rgba(20, 20, 23, 0.45) 0%, rgba(20, 20, 23, 0.84) 100%);
+  }
+}
