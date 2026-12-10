@@ -51,21 +51,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Tira rápida deslizable de contactos (acceso 1 toque) -->
-      <div class="circle-quick-rail" th:if="${!#lists.isEmpty(contacts)}" aria-label="Acceso rápido">
-        <a th:each="c, iter : ${contacts}" th:if="${iter.index < 14}"
-           th:href="@{/contacts/{ref}(ref=${c.slug})}"
-           class="circle-quick-item">
-          <span class="circle-quick-ring">
-            <span class="contact-avatar circle-quick-avatar"
-                  th:classappend="${' avatar-tone-' + (c.id % 6)}"
-                  th:attr="data-avatar-contact-id=${c.id}, data-avatar-name=${c.fullName}"
-                  th:text="${c.initials}">AB</span>
-          </span>
-          <span class="circle-quick-name" th:text="${c.nickName}">Apodo</span>
-        </a>
-      </div>
     </header>
 
     <div th:replace="~{fragments/layout :: alerts}"></div>
