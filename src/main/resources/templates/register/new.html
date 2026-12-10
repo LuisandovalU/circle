@@ -1,71 +1,101 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head th:replace="~{fragments/layout :: head('Create Account')}"></head>
-<body>
-  <nav th:replace="~{fragments/layout :: publicNavbar(@{/}, 'Iniciar sesión')}"></nav>
+<body class="auth-split-body">
+  <main class="auth-split-layout">
+    <!-- Panel visual generativo: logo de Circle dibujado con signos y estelas -->
+    <section class="auth-showcase" aria-label="Presentación visual de Circle">
+      <canvas class="glyph-stage-canvas"
+              data-circle-glyph-intro
+              data-glyph-mode="hero"
+              th:attr="data-logo-src=@{/img/logo.png}"
+              aria-hidden="true"></canvas>
 
-  <main class="container py-3">
-    <div class="mx-auto" style="max-width: 680px;">
-      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="auth-showcase-overlay">
+        <div class="auth-showcase-top">
+          <span class="circle-brand-badge">
+            <img th:src="@{/img/logo.png}" alt="Circle" />
+          </span>
+          <span class="auth-showcase-tag">CIRCLE · 5CM52</span>
+        </div>
 
-      <section class="form">
-        <h1 class="form-title">Registro de usuario</h1>
+        <div class="auth-showcase-bottom">
+          <h2 class="auth-showcase-headline">Crea tu propio círculo.</h2>
+          <p class="auth-showcase-sub">
+            Tu agenda privada multiusuario con búsqueda inteligente y mapa interactivo.
+          </p>
+        </div>
+      </div>
+    </section>
 
-        <form th:action="@{/register}" th:object="${registerUserDto}" method="POST" novalidate>
-          <div class="form-row">
-            <label for="name" class="form-label required">Nombre</label>
-            <div class="form-input">
-              <input type="text" id="name" th:field="*{name}" class="form-control"
-                     th:classappend="${#fields.hasErrors('name')} ? ' input-error'" maxlength="100" />
-              <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error-message message-visible"></p>
+    <!-- Panel de registro minimalista -->
+    <section class="auth-panel">
+      <div class="auth-panel-inner auth-panel-inner-wide">
+        <div class="auth-panel-header">
+          <span class="auth-mobile-badge d-lg-none">
+            <img th:src="@{/img/logo.png}" alt="Circle" />
+          </span>
+          <h1 class="auth-panel-title">Crear cuenta</h1>
+          <p class="auth-panel-subtitle">Empieza a organizar tus contactos en segundos.</p>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <form th:action="@{/register}" th:object="${registerUserDto}" method="POST" class="auth-clean-form" novalidate>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6">
+              <label for="name" class="form-label fw-semibold small text-secondary">Nombre</label>
+              <input type="text" id="name" th:field="*{name}" class="form-control auth-input"
+                     th:classappend="${#fields.hasErrors('name')} ? ' is-invalid'"
+                     maxlength="100" placeholder="Ej. Sofía" />
+              <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error-message message-visible mt-1"></p>
+            </div>
+            <div class="col-12 col-sm-6">
+              <label for="lastName" class="form-label fw-semibold small text-secondary">Primer apellido</label>
+              <input type="text" id="lastName" th:field="*{lastName}" class="form-control auth-input"
+                     th:classappend="${#fields.hasErrors('lastName')} ? ' is-invalid'"
+                     maxlength="100" placeholder="Ej. Morales" />
+              <p th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" class="error-message message-visible mt-1"></p>
             </div>
           </div>
 
-          <div class="form-row">
-            <label for="lastName" class="form-label required">Primer apellido</label>
-            <div class="form-input">
-              <input type="text" id="lastName" th:field="*{lastName}" class="form-control"
-                     th:classappend="${#fields.hasErrors('lastName')} ? ' input-error'" maxlength="100" />
-              <p th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" class="error-message message-visible"></p>
-            </div>
+          <div class="mb-3">
+            <label for="secondLastName" class="form-label fw-semibold small text-secondary">
+              Segundo apellido <span class="fw-normal text-muted">(opcional)</span>
+            </label>
+            <input type="text" id="secondLastName" th:field="*{secondLastName}" class="form-control auth-input"
+                   maxlength="100" placeholder="Ej. Vega" />
           </div>
 
-          <div class="form-row">
-            <label for="secondLastName" class="form-label">Segundo apellido</label>
-            <div class="form-input">
-              <input type="text" id="secondLastName" th:field="*{secondLastName}" class="form-control"
-                     maxlength="100" placeholder="Opcional" />
-            </div>
+          <div class="mb-3">
+            <label for="username" class="form-label fw-semibold small text-secondary">Usuario</label>
+            <input type="text" id="username" th:field="*{username}" class="form-control auth-input"
+                   th:classappend="${#fields.hasErrors('username')} ? ' is-invalid'"
+                   maxlength="50" autocomplete="username" placeholder="Ej. sofi.morales" />
+            <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error-message message-visible mt-1"></p>
           </div>
 
-          <div class="form-row">
-            <label for="username" class="form-label required">Usuario</label>
-            <div class="form-input">
-              <input type="text" id="username" th:field="*{username}" class="form-control"
-                     th:classappend="${#fields.hasErrors('username')} ? ' input-error'" maxlength="50" />
-              <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error-message message-visible"></p>
-            </div>
+          <div class="mb-4">
+            <label for="password" class="form-label fw-semibold small text-secondary">Contraseña</label>
+            <input type="password" id="password" th:field="*{password}" class="form-control auth-input"
+                   th:classappend="${#fields.hasErrors('password')} ? ' is-invalid'"
+                   maxlength="256" autocomplete="new-password" placeholder="••••••••" />
+            <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error-message message-visible mt-1"></p>
           </div>
 
-          <div class="form-row">
-            <label for="password" class="form-label required">Contraseña</label>
-            <div class="form-input">
-              <input type="password" id="password" th:field="*{password}" class="form-control"
-                     th:classappend="${#fields.hasErrors('password')} ? ' input-error'" maxlength="256" />
-              <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error-message message-visible"></p>
-            </div>
-          </div>
-
-          <div class="form-action d-flex justify-content-center gap-2">
-            <a th:href="@{/}" class="btn btn-secondary">Cancelar</a>
-            <button type="submit" class="btn btn-dark">Registrarse</button>
-          </div>
+          <button type="submit" class="btn btn-dark btn-lg w-100 rounded-pill fw-semibold">
+            Crear cuenta
+          </button>
         </form>
-      </section>
-    </div>
+
+        <p class="text-center mt-4 mb-0 small text-muted">
+          ¿Ya tienes cuenta? <a th:href="@{/}" class="fw-semibold text-dark text-decoration-none">Iniciar sesión →</a>
+        </p>
+      </div>
+    </section>
   </main>
 
-  <footer th:replace="~{fragments/layout :: footer}"></footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="text/javascript" th:src="@{/js/circle-glyph-intro.js(v=16)}"></script>
 </body>
 </html>

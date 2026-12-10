@@ -5,45 +5,67 @@
   <div th:replace="~{fragments/layout :: navbar('users')}"></div>
 
   <main class="container page-container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h1 class="h3 mb-0">Usuarios</h1>
-      <a th:href="@{/register/new}" class="btn btn-dark btn-sm">Nuevo usuario</a>
-    </div>
-
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div class="table-responsive">
-      <table class="table table-bordered align-middle agenda-table">
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Usuario</th>
-            <th class="text-end">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:each="persona, stat : ${personas}" th:classappend="${stat.odd} ? 'odd'">
-            <td th:text="${persona.fullName}">Juan Pérez</td>
-            <td th:text="${persona.username}">usuario</td>
-            <td class="text-end">
-              <div class="dropdown d-inline-block">
-                <button class="btn btn-outline-dark btn-icon btn-gear" type="button"
-                        data-bs-toggle="dropdown" aria-expanded="false" title="Opciones de usuario" aria-label="Opciones de usuario">
-                  <svg class="doodle-icon icon-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3.2"/>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
-                  </svg>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-crud">
-                  <li><a class="dropdown-item" th:href="@{/users/{id}/edit(id=${persona.id})}">Editar</a></li>
-                  <li><a class="dropdown-item text-danger" th:href="@{/users/{id}/destroy(id=${persona.id})}">Eliminar</a></li>
-                </ul>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- Cabecera editorial minimalista -->
+    <header class="users-header">
+      <div>
+        <div class="circle-intro-eyebrow">Administración</div>
+        <h1 class="circle-intro-title mb-1">Cuentas</h1>
+        <p class="text-muted small mb-0" th:text="${personas.size() + ' usuario(s) registrados en Circle'}">0 usuarios</p>
+      </div>
+      <a th:href="@{/register/new}" class="btn-intro-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14"/>
+          <path d="M5 12h14"/>
+        </svg>
+        <span>Nuevo</span>
+      </a>
+    </header>
+
+    <!-- Lista limpia de cuentas (sin tablas cuadradas ni tuercas repetidas) -->
+    <section class="users-card">
+      <div th:each="persona : ${personas}" class="users-row">
+        <div class="users-row-main">
+          <span class="contact-avatar"
+                th:classappend="${' avatar-tone-' + (persona.id % 6)}"
+                th:text="${(#strings.isEmpty(persona.name) ? 'U' : #strings.substring(persona.name, 0, 1)) + (#strings.isEmpty(persona.lastName) ? '' : #strings.substring(persona.lastName, 0, 1))}">US</span>
+          <div class="users-row-body">
+            <div class="users-row-name-line">
+              <span class="users-row-name" th:text="${persona.fullName}">Juan Pérez</span>
+              <span class="users-session-badge"
+                    th:if="${session.usuarioSesion != null and session.usuarioSesion.id == persona.id}">Tu sesión</span>
+            </div>
+            <div class="users-row-handle" th:text="${'@' + persona.username}">@usuario</div>
+          </div>
+        </div>
+
+        <div class="dropdown flex-shrink-0">
+          <button class="btn-row-more" type="button"
+                  data-bs-toggle="dropdown" aria-expanded="false"
+                  title="Opciones de cuenta" aria-label="Opciones de cuenta">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.75"/>
+              <circle cx="12" cy="12" r="1.75"/>
+              <circle cx="19" cy="12" r="1.75"/>
+            </svg>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-crud">
+            <li>
+              <a class="dropdown-item" th:href="@{/users/{id}/edit(id=${persona.id})}">
+                <span>Editar</span>
+              </a>
+            </li>
+            <li><hr class="dropdown-divider my-1" /></li>
+            <li>
+              <a class="dropdown-item text-danger" th:href="@{/users/{id}/destroy(id=${persona.id})}">
+                <span>Eliminar</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer th:replace="~{fragments/layout :: footer}"></footer>

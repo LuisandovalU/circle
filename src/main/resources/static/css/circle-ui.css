@@ -2015,3 +2015,110 @@ footer.circle-footer {
 body.auth-split-body .circle-toast-stack {
   top: 20px;
 }
+
+.auth-panel-inner-wide {
+  max-width: 420px;
+}
+
+/* =============================================================================
+ * Vista Cuentas (/users) y tarjetas limpias de formulario
+ * ============================================================================= */
+.users-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.users-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 1.1rem;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+  overflow: visible;
+}
+
+.users-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.05rem;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background-color 0.15s ease;
+}
+
+.users-row:first-child {
+  border-radius: 1.1rem 1.1rem 0 0;
+}
+
+.users-row:last-child {
+  border-bottom: none;
+  border-radius: 0 0 1.1rem 1.1rem;
+}
+
+.users-row:only-child {
+  border-radius: 1.1rem;
+}
+
+.users-row:hover {
+  background-color: #f8fafc;
+}
+
+.users-row-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.users-row-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.users-row-name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.users-row-name {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 0.96rem;
+  line-height: 1.25;
+}
+
+.users-session-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #15803d;
+  background-color: rgba(34, 197, 94, 0.14);
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+}
+
+.users-row-handle {
+  font-size: 0.82rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.circle-form-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 1.25rem;
+  padding: 1.6rem 1.75rem;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+@media (max-width: 575.98px) {
+  .circle-form-card {
+    padding: 1.25rem 1.15rem;
+    border-radius: 1rem;
+  }
+}

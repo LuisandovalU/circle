@@ -4,50 +4,55 @@
 <body class="has-app-nav">
   <div th:replace="~{fragments/layout :: navbar('users')}"></div>
 
-  <main class="container">
-    <div class="mx-auto" style="max-width: 700px;">
-      <section class="form">
-        <h1 class="form-title">Editar usuario</h1>
+  <main class="container page-container">
+    <div class="mx-auto" style="max-width: 600px;">
+      <nav aria-label="breadcrumb" class="circle-breadcrumb mb-3">
+        <a th:href="@{/users}" class="circle-crumb-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Cuentas</span>
+        </a>
+        <span class="circle-crumb-sep" aria-hidden="true">/</span>
+        <span class="circle-crumb-current">Editar cuenta</span>
+      </nav>
+
+      <section class="circle-form-card">
+        <h1 class="h4 fw-bold mb-1">Editar cuenta</h1>
+        <p class="text-muted small mb-4">Actualiza los datos de perfil y el nombre de usuario.</p>
 
         <form th:action="@{/users/{id}(id=${id})}" th:object="${userDto}" method="POST" th:method="PUT" novalidate>
-          <div class="form-row">
-            <label for="name" class="form-label required">Nombre</label>
-            <div class="form-input">
-              <input type="text" id="name" th:field="*{name}" class="form-control"
-                     th:classappend="${#fields.hasErrors('name')} ? ' input-error'" maxlength="100" />
-              <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error-message message-visible"></p>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6">
+              <label for="name" class="form-label fw-semibold small text-secondary">Nombre</label>
+              <input type="text" id="name" th:field="*{name}" class="form-control auth-input"
+                     th:classappend="${#fields.hasErrors('name')} ? ' is-invalid'" maxlength="100" />
+              <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error-message message-visible mt-1"></p>
+            </div>
+            <div class="col-12 col-sm-6">
+              <label for="lastName" class="form-label fw-semibold small text-secondary">Primer apellido</label>
+              <input type="text" id="lastName" th:field="*{lastName}" class="form-control auth-input"
+                     th:classappend="${#fields.hasErrors('lastName')} ? ' is-invalid'" maxlength="100" />
+              <p th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" class="error-message message-visible mt-1"></p>
             </div>
           </div>
 
-          <div class="form-row">
-            <label for="lastName" class="form-label required">Primer apellido</label>
-            <div class="form-input">
-              <input type="text" id="lastName" th:field="*{lastName}" class="form-control"
-                     th:classappend="${#fields.hasErrors('lastName')} ? ' input-error'" maxlength="100" />
-              <p th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" class="error-message message-visible"></p>
-            </div>
+          <div class="mb-3">
+            <label for="secondLastName" class="form-label fw-semibold small text-secondary">
+              Segundo apellido <span class="fw-normal text-muted">(opcional)</span>
+            </label>
+            <input type="text" id="secondLastName" th:field="*{secondLastName}" class="form-control auth-input"
+                   maxlength="100" placeholder="Opcional" />
           </div>
 
-          <div class="form-row">
-            <label for="secondLastName" class="form-label">Segundo apellido</label>
-            <div class="form-input">
-              <input type="text" id="secondLastName" th:field="*{secondLastName}" class="form-control"
-                     maxlength="100" placeholder="Opcional" />
-            </div>
+          <div class="mb-4">
+            <label for="username" class="form-label fw-semibold small text-secondary">Usuario</label>
+            <input type="text" id="username" th:field="*{username}" class="form-control auth-input"
+                   th:classappend="${#fields.hasErrors('username')} ? ' is-invalid'" maxlength="50" />
+            <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error-message message-visible mt-1"></p>
           </div>
 
-          <div class="form-row">
-            <label for="username" class="form-label required">Usuario</label>
-            <div class="form-input">
-              <input type="text" id="username" th:field="*{username}" class="form-control"
-                     th:classappend="${#fields.hasErrors('username')} ? ' input-error'" maxlength="50" />
-              <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error-message message-visible"></p>
-            </div>
-          </div>
-
-          <div class="form-action d-flex justify-content-center gap-2">
-            <a th:href="@{/users}" class="btn btn-secondary">Cancelar</a>
-            <button type="submit" class="btn btn-dark">Guardar cambios</button>
+          <div class="d-flex justify-content-end gap-2">
+            <a th:href="@{/users}" class="btn btn-light rounded-pill px-4 fw-semibold">Cancelar</a>
+            <button type="submit" class="btn btn-dark rounded-pill px-4 fw-semibold">Guardar cambios</button>
           </div>
         </form>
       </section>
