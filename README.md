@@ -347,7 +347,7 @@ Salida esperada: **`Tests run: 24, Failures: 0, Errors: 0` — BUILD SUCCESS**.
 - **Duplicado = contacto + tipo + valor.** El mismo número puede ser Teléfono móvil **y** WhatsApp (así viene en el seed), pero no dos veces como el mismo tipo. La regla existe en el servicio *y* en un índice único con `lower(tx_valor)` (no distingue mayúsculas).
 - **JPA sin sorpresas.** Relaciones dueñas de la FK (fuera los `Integer` duplicados), todo `LAZY`, y `JOIN FETCH` únicamente donde la vista necesita la colección (listado/detalle/mapa): con `open-in-view=false` el mapeo ocurre dentro de la transacción del servicio y no hay N+1 ni `LazyInitializationException`.
 - **Modelo plano + DTO solo para formularios.** `model/` desacopla las vistas de JPA; los `ctrl/dto/` existen solo para recibir formularios validados (`@Valid` + `BindingResult` + `th:errors`).
-- **Cookie de sesión.** `http-only` + `same-site=lax` siempre; `secure=true` queda preparado (comentado) y se activa vía `SERVER_SERVLET_SESSION_COOKIE_SECURE=true` cuando exista HTTPS.
+- **Cookie de sesión.** `http-only` + `same-site=lax`, configuradas en `application.properties`.
 - **Lección aprendida (bug real encontrado en producción).** Editar el nombre de un usuario borró todos sus contactos: la capa vieja reconstruía la entidad desde el modelo **sin** su colección y, al hacer `merge` con `orphanRemoval`, JPA borraba los “huérfanos” en cascada. Hoy se muta la entidad **administrada** (usuario y contacto), hay prueba de regresión y el ejemplo de `hermes` quedó restaurado en Azure con `restaurar_hermes_ejemplo.sql`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -371,8 +371,6 @@ curl -sI http://localhost:8080/
 ```
 
 Verificación mínima de entrega: la agenda abre en la URL pública, el login funciona con las cuentas de prueba y el CRUD completo responde.
-
-**Pendiente consciente (fuera del código, de infraestructura):** etiqueta DNS o dominio propio (`server_name` + `certbot --nginx -d <dominio>`), activar `cookie.secure=true` con HTTPS, respaldo diario con `pg_dump` hacia `/var/backups` + snapshot del disco, alerta de presupuesto en Cost Management y mantener al día la IP permitida en la regla SSH del NSG.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -410,8 +408,6 @@ circle/
 - [x] JPA: relaciones dueñas, `LAZY` + `JOIN FETCH`, sin N+1
 - [x] 24 pruebas (servicio, login, cuenta propia, MockMvc 4.5)
 - [x] Despliegue en Azure (VM + systemd + nginx)
-- [ ] Dominio propio / etiqueta DNS + HTTPS (certbot) y cookie `secure`
-- [ ] Respaldo diario `pg_dump` y alerta de presupuesto
 
 ---
 
