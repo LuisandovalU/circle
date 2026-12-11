@@ -17,7 +17,7 @@ Proyecto final de **Programación Web · 5CM52** — Ingeniería en Informática
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-005F0F?style=for-the-badge&logo=thymeleaf&logoColor=white)](https://www.thymeleaf.org/)
-[![Tests](https://img.shields.io/badge/Tests-95_passing-brightgreen?style=for-the-badge&logo=junit5&logoColor=white)](#pruebas)
+[![Tests](https://img.shields.io/badge/Tests-106_passing-brightgreen?style=for-the-badge&logo=junit5&logoColor=white)](#pruebas)
 [![Azure](https://img.shields.io/badge/Azure_VM-Mexico_Central-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)](#despliegue-en-azure)
 
 [Demo en Azure](http://158.23.21.90) · [Puesta en marcha](#puesta-en-marcha) · [Esquema de BD](#esquema-de-base-de-datos) · [Rúbrica](#funcionalidades-y-rubrica)
@@ -102,7 +102,7 @@ Cada criterio de la rúbrica tiene una implementación concreta y, cuando aplica
 | **Funcionalidad (40%)** | Registro/login con **BCrypt** (hash al registrar, `matches` al entrar); cambiar contraseña (con la actual) y recuperarla por token de un solo uso; CRUD completo de contactos y de medios; solo tipos de contacto **activos**; **validación del valor según su tipo** (correo, teléfono, WhatsApp, dirección, web) con mensajes en español en el formulario; **sin duplicados** exactos por contacto+tipo (también a nivel BD); `/users` muestra **solo la cuenta propia** y editar/eliminar exige ser el dueño | `LoginService`, `UserService.encode`, `ContactMethodsService.validateValueFormat/validateNoDuplicate`, `UserService.requireOwnAccount`, `database/migracion_etapa1.sql`, índice único en `create.sql` |
 | **MVC / REST (20%)** | Controladores delgados (reciben → delegan → vista); lógica de negocio en `*Service`; sin capa Dao redundante ni clases `*Bs`; usuario en sesión vía `@CurrentUser` (sin repetir `session.getAttribute`); rutas REST con `/{id}`; borrado con **modal** Bootstrap + `DELETE` (adiós `/destroy`); errores centralizados con `@ControllerAdvice` (redirect + flash a la sección correcta) | `contacts/ctrl`, `contacts/service`, `security/CurrentUserResolver`, `common/exception/GlobalControllerAdvice` |
 | **JPA (20%)** | Relaciones `@ManyToOne`/`@OneToMany` **dueñas de la FK** (sin `Integer` duplicados), todo `FetchType.LAZY`; `JOIN FETCH` solo en listado y detalle para evitar **N+1**; `@Transactional(readOnly)` en lecturas y `@Transactional` en escrituras; restricciones `nullable/length/unique` coherentes con la BD; índices por FK | `persistence/entity`, `persistence/repository` (queries `findWith…By…`), anotaciones en servicios |
-| **Revisión (20%)** | **95 pruebas** (`mvn test`): servicios, validaciones, duplicados, hash/login, cuenta propia, un **MockMvc de aislamiento** y **@DataJpaTest** contra BD real; más **SonarQube con Quality Gate Passed y 0 issues** (ver [Pruebas](#pruebas)) (un usuario no ve contactos de otro); configuración por **variables de entorno** (`DB_URL/DB_USER/DB_PASSWORD`), sin secretos en el repo; este README; `.gitignore` completo | `src/test/java`, secciones [Pruebas](#pruebas) y [Puesta en marcha](#puesta-en-marcha) |
+| **Revisión (20%)** | **106 pruebas** (`mvn test`): servicios, validaciones, duplicados, hash/login, cuenta propia, un **MockMvc de aislamiento** y **@DataJpaTest** contra BD real; más **SonarQube con Quality Gate Passed y 0 issues** (ver [Pruebas](#pruebas)) (un usuario no ve contactos de otro); configuración por **variables de entorno** (`DB_URL/DB_USER/DB_PASSWORD`), sin secretos en el repo; este README; `.gitignore` completo | `src/test/java`, secciones [Pruebas](#pruebas) y [Puesta en marcha](#puesta-en-marcha) |
 | **Extras (+20%)** | Bootstrap 5 por CDN con formularios estilizados (`form-label`, `form-control`, `btn`); **alertas** `alert alert-success/danger alert-dismissible`; navegación responsive a dos niveles —dock flotante en escritorio y barra inferior fija en móvil (cabecera móvil minimalista solo con logo, sin hamburguesa)—; confirmaciones con `modal`; diseño responsive (breakpoints 576/768/992) | `templates/fragments/layout.html`, `static/css/circle-ui.css` |
 
 > Todo el detalle de cada fila es verificable en el código: abre la clase citada y verás exactamente la regla descrita.
@@ -130,6 +130,10 @@ Cada criterio de la rúbrica tiene una implementación concreta y, cuando aplica
 | `PUT` / `DELETE` | `/users/{id}` | Editar / eliminar **mi** cuenta |
 | `GET` / `PUT` | `/users/{id}/password` | Cambiar contraseña (exige la actual) |
 | `GET` / `POST` | `/forgot-password` · `/reset-password` | Recuperar y restablecer contraseña por token |
+| `GET` / `POST` | `/api/contacts` | API JSON: listar / crear contactos (201) |
+| `GET` / `PUT` / `DELETE` | `/api/contacts/{id}` | API JSON: consultar / editar / eliminar (204) |
+| `GET` / `POST` | `/api/contacts/{id}/methods` | API JSON: listar / agregar medios |
+| `GET` / `PUT` / `DELETE` | `/api/contacts/{id}/methods/{mid}` | API JSON: consultar / editar / eliminar medio |
 
 Los formularios HTML usan `POST` + campo `_method` (`spring.mvc.hiddenmethod.filter.enabled=true`), la forma estándar de expresar `PUT`/`DELETE` desde Thymeleaf.
 
@@ -282,7 +286,7 @@ Scripts en `database/`:
 | **Lombok** | 1.18.36 | Constructores, builders, getters/setters |
 | <img src="https://cdn.simpleicons.org/maplibre" height="22" alt="MapLibre" /> <img src="https://cdn.simpleicons.org/openstreetmap" height="22" alt="OpenStreetMap" /> **MapLibre GL + OpenStreetMap** | 4.7.1 (CDN) | Mapa interactivo sin API keys |
 | <img src="https://cdn.simpleicons.org/apachemaven" height="22" alt="Maven" /> **Maven** | 3.9+ | Build (`target/circle-agenda.jar`) |
-| <img src="https://cdn.simpleicons.org/junit5" height="22" alt="JUnit 5" /> **JUnit 5 + Mockito + MockMvc + DataJpaTest** | (Boot test) | **95 pruebas** (H2 en memoria solo para pruebas) |
+| <img src="https://cdn.simpleicons.org/junit5" height="22" alt="JUnit 5" /> **JUnit 5 + Mockito + MockMvc + DataJpaTest** | (Boot test) | **106 pruebas** (H2 en memoria solo para pruebas) |
 | **SonarQube** (Community, Docker local) | 26.x | Quality Gate **Passed**: 0 bugs, 0 vulnerabilidades, 0 smells, cobertura 77.9% |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -347,7 +351,7 @@ psql -d agenda-web -f database/migracion_etapa4.sql   # índices + unicidad
 mvn test
 ```
 
-Salida esperada: **`Tests run: 94, Failures: 0, Errors: 0` — BUILD SUCCESS**.
+Salida esperada: **`Tests run: 106, Failures: 0, Errors: 0` — BUILD SUCCESS**.
 
 | Clase | Qué demuestra |
 |---|---|
@@ -368,10 +372,10 @@ Salida esperada: **`Tests run: 94, Failures: 0, Errors: 0` — BUILD SUCCESS**.
 
 ### Calidad con SonarQube
 
-Análisis ejecutado localmente (SonarQube Community en Docker, escáner oficial, reporte JaCoCo incluido vía el plugin en el `pom.xml`): **Quality Gate Passed**, **0 bugs, 0 vulnerabilidades y 0 code smells**, duplicación 1.1% y cobertura **78.0%** (85.0% en código nuevo).
+Análisis ejecutado localmente (SonarQube Community en Docker, escáner oficial, reporte JaCoCo incluido vía el plugin en el `pom.xml`): **Quality Gate Passed**, **0 bugs, 0 vulnerabilidades y 0 code smells**, duplicación 1.1% y cobertura **78.4%**.
 
 <div align="center">
-<img src="docs/images/sonar-quality-gate.png" alt="SonarQube Summary: Quality Gate Passed, Security Reliability Maintainability sin issues abiertos, cobertura 78 por ciento y duplicaciones 1.1 por ciento" width="900" />
+<img src="docs/images/sonar-quality-gate.png" alt="SonarQube Summary: Quality Gate Passed, Security Reliability Maintainability sin issues abiertos, cobertura 78.4 por ciento y duplicaciones 1.1 por ciento" width="900" />
 </div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -387,6 +391,8 @@ Análisis ejecutado localmente (SonarQube Community en Docker, escáner oficial,
 - **Modelo plano + DTO solo para formularios.** `model/` desacopla las vistas de JPA; los `ctrl/dto/` existen solo para recibir formularios validados (`@Valid` + `BindingResult` + `th:errors`).
 - **Cookie de sesión.** `http-only` + `same-site=lax`, configuradas en `application.properties`.
 - **CSRF y rotación de sesión.** Todo formulario POST/PUT/DELETE lleva token `_csrf` (sincronizado en sesión, comparado en tiempo constante por `CsrfFilter`) y al hacer login la sesión se rota (se invalida la anónima y se abre una nueva): el flujo visible no cambia, pero un sitio tercero ya no puede actuar por el usuario ni fijar su sesión.
+- **API REST en JSON además de las vistas.** `/api/contacts` expone el mismo CRUD con los mismos servicios (mismo aislamiento y validaciones), respuestas JSON y errores JSON 400/404 (`ApiExceptionHandler`); la web sigue siendo MVC server-rendered con Thymeleaf.
+- **Errores propios, nunca Whitelabel.** El 403 de CSRF y cualquier error inesperado renderizan `templates/error/*.html` con estilos del sitio (`server.error.whitelabel.enabled=false`); sin sesión, un POST viejo redirige al acceso en vez de tronar.
 - **Recuperación con token hasheado.** El enlace guarda solo el SHA-256 del token, dura 30 minutos y sirve una vez; en el aula se muestra en pantalla porque no hay servidor de correo (en producción se enviaría por correo y no se mostraría).
 - **Lección aprendida (bug real encontrado en producción).** Editar el nombre de un usuario borró todos sus contactos: la capa vieja reconstruía la entidad desde el modelo **sin** su colección y, al hacer `merge` con `orphanRemoval`, JPA borraba los “huérfanos” en cascada. Hoy se muta la entidad **administrada** (usuario y contacto), hay prueba de regresión y el ejemplo de `hermes` quedó restaurado en Azure con `restaurar_hermes_ejemplo.sql`.
 
@@ -446,7 +452,7 @@ circle/
 - [x] Validaciones por tipo y control de duplicados (servicio + BD)
 - [x] REST por id, DELETE con modal, `@ControllerAdvice`
 - [x] JPA: relaciones dueñas, `LAZY` + `JOIN FETCH`, sin N+1
-- [x] 95 pruebas (servicio, MockMvc completo, @DataJpaTest) + SonarQube Quality Gate Passed (0 issues)
+- [x] 106 pruebas (servicio, MockMvc completo, @DataJpaTest) + SonarQube Quality Gate Passed (0 issues)
 - [x] Despliegue en Azure (VM + systemd + nginx)
 
 ---
