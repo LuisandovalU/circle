@@ -57,6 +57,11 @@
                 <span>Editar</span>
               </a>
             </li>
+            <li>
+              <a class="dropdown-item" th:href="@{/users/{id}/password(id=${persona.id})}">
+                <span>Cambiar contraseña</span>
+              </a>
+            </li>
             <li><hr class="dropdown-divider my-1" /></li>
             <li>
               <button class="dropdown-item text-danger" type="button"

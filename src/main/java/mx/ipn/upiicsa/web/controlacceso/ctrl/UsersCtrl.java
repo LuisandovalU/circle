@@ -3,6 +3,7 @@ package mx.ipn.upiicsa.web.controlacceso.ctrl;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import mx.ipn.upiicsa.web.controlacceso.ctrl.dto.ChangePasswordDto;
 import mx.ipn.upiicsa.web.controlacceso.ctrl.dto.UpdateUserDto;
 import mx.ipn.upiicsa.web.controlacceso.ctrl.dto.UserDto;
 import mx.ipn.upiicsa.web.controlacceso.model.User;
@@ -82,6 +83,45 @@ public class UsersCtrl {
         } else {
             redirectAttributes.addFlashAttribute("errorMessage", "No se encontró el usuario.");
         }
+        return "redirect:/users";
+    }
+
+    // Cambiar contraseña (lista oficial del proyecto en la web del curso):
+    // solo la propia cuenta y exigiendo la contraseña actual (§4.5).
+    @GetMapping("/users/{id}/password")
+    public String showChangePassword(@CurrentUser User currentUser, @PathVariable Integer id,
+                                     Model model) {
+        userService.requireOwnAccount(currentUser, id);
+        model.addAttribute("id", id);
+        model.addAttribute("changePasswordDto", ChangePasswordDto.builder().build());
+        model.addAttribute("activePage", "users");
+        return "users/password";
+    }
+
+    @PutMapping("/users/{id}/password")
+    public String changePassword(@CurrentUser User currentUser, @PathVariable Integer id,
+                                 @Valid @ModelAttribute("changePasswordDto") ChangePasswordDto dto,
+                                 BindingResult result, Model model,
+                                 RedirectAttributes redirectAttributes) {
+        userService.requireOwnAccount(currentUser, id);
+        if (dto.getNewPassword() != null && !dto.getNewPassword().equals(dto.getConfirmPassword())) {
+            result.rejectValue("confirmPassword", "mismatch",
+                    "La confirmación no coincide con la nueva contraseña.");
+        }
+        if (result.hasErrors()) {
+            model.addAttribute("id", id);
+            model.addAttribute("activePage", "users");
+            return "users/password";
+        }
+        try {
+            userService.changePassword(id, dto.getCurrentPassword(), dto.getNewPassword());
+        } catch (IllegalArgumentException ex) {
+            result.rejectValue("currentPassword", "wrongCurrent", ex.getMessage());
+            model.addAttribute("id", id);
+            model.addAttribute("activePage", "users");
+            return "users/password";
+        }
+        redirectAttributes.addFlashAttribute("message", "Contraseña actualizada con éxito.");
         return "redirect:/users";
     }
 

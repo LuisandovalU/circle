@@ -40,6 +40,33 @@ class UserServiceTest {
                 () -> service.requireOwnAccount(null, 7));
     }
 
+    @Test
+    void changePasswordWithCorrectCurrentSavesNewHash() {
+        var encoder = new BCryptPasswordEncoder();
+        UserJpa managed = UserJpa.builder().id(1).username("hermes")
+                .password(encoder.encode("prueba123")).build();
+        when(repository.findById(1)).thenReturn(Optional.of(managed));
+        when(repository.save(any(UserJpa.class))).thenAnswer(i -> i.getArgument(0));
+
+        service.changePassword(1, "prueba123", "nuevaClave9");
+
+        // Solo llega el hash nuevo a la BD, jamás el texto plano.
+        assertTrue(encoder.matches("nuevaClave9", managed.getPassword()));
+        assertFalse(encoder.matches("prueba123", managed.getPassword()));
+    }
+
+    @Test
+    void changePasswordWithWrongCurrentIsRejectedAndSavesNothing() {
+        var encoder = new BCryptPasswordEncoder();
+        UserJpa managed = UserJpa.builder().id(1).username("hermes")
+                .password(encoder.encode("prueba123")).build();
+        when(repository.findById(1)).thenReturn(Optional.of(managed));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.changePassword(1, "incorrecta", "nuevaClave9"));
+        verify(repository, never()).save(any());
+    }
+
     /**
      * Regresión (pérdida real de datos en Azure): editar el nombre NO debe
      * tocar la colección de contactos. La versión vieja (UserBs+UserDao)

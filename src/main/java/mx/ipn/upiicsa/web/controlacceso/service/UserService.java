@@ -87,6 +87,26 @@ public class UserService {
         return Optional.of(repository.save(saved).toEntity());
     }
 
+    /**
+     * Cambia la contraseña verificando primero la actual contra su hash
+     * BCrypt (lista oficial del proyecto: «Cambiar contraseña»). Si la
+     * actual no coincide no se toca nada: la sesión por sí sola no basta
+     * para rotar la credencial. La nueva se guarda ya codificada.
+     *
+     * @throws jakarta.persistence.EntityNotFoundException si el usuario no existe
+     * @throws IllegalArgumentException si la contraseña actual no coincide
+     */
+    @Transactional
+    public void changePassword(Integer idUsuario, String currentPassword, String newPassword) {
+        UserJpa managed = repository.findById(idUsuario)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Usuario no encontrado."));
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, managed.getPassword())) {
+            throw new IllegalArgumentException("La contraseña actual no coincide.");
+        }
+        managed.setPassword(passwordEncoder.encode(newPassword));
+        repository.save(managed);
+    }
+
     @Transactional
     public boolean delete(Integer idUsuario) {
         if (!repository.existsById(idUsuario)) return false;
