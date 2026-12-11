@@ -246,7 +246,7 @@
     wrapper.setAttribute('aria-label', `${contact.name} (${contact.address})`);
 
     const avatar = document.createElement('span');
-    avatar.className = `circle-map-pin-avatar avatar-tone-${Number(contact.id) % 6}`;
+    avatar.className = `circle-map-pin-avatar pin-tone-${Number(contact.id) % 6}`;
     if (photoUrl) {
       const img = document.createElement('img');
       img.src = photoUrl;
@@ -268,6 +268,43 @@
     wrapper.appendChild(avatar);
     wrapper.appendChild(label);
     return wrapper;
+  }
+
+  function buildClusterElement(clusterItems, customPhotos) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'circle-map-cluster';
+    btn.setAttribute('aria-label', `${clusterItems.length} contactos en esta zona`);
+
+    // Mostrar hasta 2 mini avatares + contador claro
+    const first = clusterItems[0].contact;
+    const photoUrl = getContactPhotoUrl(first, customPhotos);
+
+    const bubble = document.createElement('span');
+    bubble.className = 'circle-cluster-bubble';
+
+    if (photoUrl) {
+      const img = document.createElement('img');
+      img.src = photoUrl;
+      img.alt = '';
+      img.className = 'circle-cluster-bg';
+      img.referrerPolicy = 'no-referrer';
+      img.addEventListener('error', () => img.remove());
+      bubble.appendChild(img);
+    }
+
+    const count = document.createElement('span');
+    count.className = 'circle-cluster-count';
+    count.textContent = String(clusterItems.length);
+    bubble.appendChild(count);
+
+    const tag = document.createElement('span');
+    tag.className = 'circle-cluster-tag';
+    tag.textContent = `${clusterItems.length} aquí`;
+
+    btn.appendChild(bubble);
+    btn.appendChild(tag);
+    return btn;
   }
 
   function initCircleMap() {
@@ -300,7 +337,9 @@
 
     const customPhotos = loadCustomPhotos();
     const geoCache = loadGeoCache();
-    const entries = []; // { contact, lngLat, marker, el }
+    const entries = []; // { contact, lngLat, visible }
+    let activeMarkers = [];
+    let selectedContactId = null;
     let selectedEl = null;
 
     function openSheet(contact, photoUrl) {
@@ -357,6 +396,7 @@
 
     function closeSheet() {
       if (sheet) sheet.classList.remove('is-open');
+      selectedContactId = null;
       if (selectedEl) {
         selectedEl.classList.remove('is-selected');
         selectedEl = null;
@@ -365,37 +405,113 @@
 
     if (btnCloseSheet) btnCloseSheet.addEventListener('click', closeSheet);
     map.on('click', (e) => {
-      if (e.originalEvent && e.originalEvent.target.closest('.circle-map-pin')) return;
+      if (e.originalEvent && e.originalEvent.target.closest('.circle-map-pin, .circle-map-cluster')) return;
       closeSheet();
     });
 
-    function addMarkerForContact(contact, lngLat) {
-      const photoUrl = getContactPhotoUrl(contact, customPhotos);
-      const el = buildPinElement(contact, photoUrl);
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        if (selectedEl) selectedEl.classList.remove('is-selected');
-        el.classList.add('is-selected');
-        selectedEl = el;
-        map.flyTo({
-          center: lngLat,
-          zoom: Math.max(map.getZoom(), 11.5),
-          speed: 1.35,
-          curve: 1.35,
-          essential: true
+    function clearRenderedMarkers() {
+      activeMarkers.forEach((m) => m.remove());
+      activeMarkers = [];
+      selectedEl = null;
+    }
+
+    function renderClusteredMarkers() {
+      clearRenderedMarkers();
+      const visible = entries.filter((item) => item.visible);
+      if (visible.length === 0) return;
+
+      const zoom = map.getZoom();
+      const clusterRadiusPx = zoom >= 12.5 ? 0 : (zoom >= 9 ? 36 : 52);
+
+      // Proyectar a píxeles de pantalla y agrupar contactos demasiado cercanos
+      const projected = visible.map((item) => ({
+        item,
+        pt: map.project(item.lngLat),
+        used: false
+      }));
+
+      const clusters = [];
+      for (let i = 0; i < projected.length; i++) {
+        if (projected[i].used) continue;
+        projected[i].used = true;
+        const group = [projected[i].item];
+        let sumLng = projected[i].item.lngLat[0];
+        let sumLat = projected[i].item.lngLat[1];
+
+        if (clusterRadiusPx > 0) {
+          for (let j = i + 1; j < projected.length; j++) {
+            if (projected[j].used) continue;
+            const dx = projected[i].pt.x - projected[j].pt.x;
+            const dy = projected[i].pt.y - projected[j].pt.y;
+            if (Math.hypot(dx, dy) <= clusterRadiusPx) {
+              projected[j].used = true;
+              group.push(projected[j].item);
+              sumLng += projected[j].item.lngLat[0];
+              sumLat += projected[j].item.lngLat[1];
+            }
+          }
+        }
+        clusters.push({
+          items: group,
+          center: [sumLng / group.length, sumLat / group.length]
         });
-        openSheet(contact, photoUrl);
+      }
+
+      clusters.forEach((cluster) => {
+        if (cluster.items.length === 1) {
+          const entry = cluster.items[0];
+          const photoUrl = getContactPhotoUrl(entry.contact, customPhotos);
+          const el = buildPinElement(entry.contact, photoUrl);
+          if (selectedContactId === entry.contact.id) {
+            el.classList.add('is-selected');
+            selectedEl = el;
+          }
+          el.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (selectedEl) selectedEl.classList.remove('is-selected');
+            el.classList.add('is-selected');
+            selectedEl = el;
+            selectedContactId = entry.contact.id;
+            map.flyTo({
+              center: entry.lngLat,
+              zoom: Math.max(map.getZoom(), 11.8),
+              speed: 1.35,
+              curve: 1.35,
+              essential: true
+            });
+            openSheet(entry.contact, photoUrl);
+          });
+          const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+            .setLngLat(entry.lngLat)
+            .addTo(map);
+          activeMarkers.push(marker);
+        } else {
+          const el = buildClusterElement(cluster.items, customPhotos);
+          el.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            closeSheet();
+            const bounds = new maplibregl.LngLatBounds();
+            cluster.items.forEach((it) => bounds.extend(it.lngLat));
+            map.fitBounds(bounds, {
+              padding: { top: 110, bottom: 120, left: 64, right: 64 },
+              maxZoom: Math.min(14, Math.max(map.getZoom() + 3, 11)),
+              duration: 750
+            });
+          });
+          const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+            .setLngLat(cluster.center)
+            .addTo(map);
+          activeMarkers.push(marker);
+        }
       });
+    }
 
-      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
-        .setLngLat(lngLat)
-        .addTo(map);
-
-      entries.push({ contact, lngLat, marker, el });
+    function addMarkerForContact(contact, lngLat) {
+      entries.push({ contact, lngLat, visible: true });
     }
 
     function fitAllVisible() {
-      const visible = entries.filter((item) => !item.el.classList.contains('d-none'));
+      const visible = entries.filter((item) => item.visible);
       if (visible.length === 0) return;
       if (visible.length === 1) {
         map.flyTo({ center: visible[0].lngLat, zoom: 11.5, speed: 1.3 });
@@ -419,14 +535,23 @@
 
     map.on('load', () => {
       fitAllVisible();
+      renderClusteredMarkers();
       // Geocodificar direcciones nuevas no incluidas en el diccionario base
       (async () => {
+        let addedAny = false;
         for (const contact of pendingGeocode) {
           const coords = await geocodeNominatim(contact.address, geoCache);
-          if (coords) addMarkerForContact(contact, coords);
+          if (coords) {
+            addMarkerForContact(contact, coords);
+            addedAny = true;
+          }
         }
+        if (addedAny) renderClusteredMarkers();
       })();
     });
+
+    map.on('zoomend', renderClusteredMarkers);
+    map.on('moveend', renderClusteredMarkers);
 
     // Cambio de tema visual del mapa en 1 clic (OpenFreeMap)
     styleButtons.forEach((btn) => {
@@ -455,7 +580,7 @@
         entries.forEach((item) => {
           const hay = normalizeText(`${item.contact.name} ${item.contact.nick} ${item.contact.address}`);
           const match = !q || hay.includes(q);
-          item.el.classList.toggle('d-none', !match);
+          item.visible = match;
           if (match) {
             visibleCount += 1;
             singleMatch = item;
@@ -463,8 +588,9 @@
         });
 
         if (counterBadge) counterBadge.textContent = String(visibleCount);
+        renderClusteredMarkers();
         if (q && visibleCount === 1 && singleMatch) {
-          map.flyTo({ center: singleMatch.lngLat, zoom: 11.5, speed: 1.35 });
+          map.flyTo({ center: singleMatch.lngLat, zoom: 11.8, speed: 1.35 });
         }
       });
     }

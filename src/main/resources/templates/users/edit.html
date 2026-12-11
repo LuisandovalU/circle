@@ -16,19 +16,24 @@
       </nav>
 
       <section class="circle-form-card">
-        <h1 class="h4 fw-bold mb-1">Editar cuenta</h1>
-        <p class="text-muted small mb-4">Actualiza los datos de perfil y el nombre de usuario.</p>
+        <div class="text-center mb-4">
+          <span id="accountAvatar" class="contact-avatar contact-avatar-xl mx-auto mb-3"
+                th:classappend="${' avatar-tone-' + (id % 6)}"
+                th:text="${(#strings.isEmpty(userDto.name) ? 'U' : #strings.substring(userDto.name, 0, 1)) + (#strings.isEmpty(userDto.lastName) ? '' : #strings.substring(userDto.lastName, 0, 1))}">US</span>
+          <h1 class="h4 fw-bold mb-1">Editar cuenta</h1>
+          <p class="text-muted small mb-0">Actualiza los datos de perfil y el nombre de usuario.</p>
+        </div>
 
         <form th:action="@{/users/{id}(id=${id})}" th:object="${userDto}" method="POST" th:method="PUT" novalidate>
           <div class="row g-3 mb-3">
             <div class="col-12 col-sm-6">
-              <label for="name" class="form-label fw-semibold small text-secondary">Nombre</label>
+              <label for="name" class="account-label">Nombre</label>
               <input type="text" id="name" th:field="*{name}" class="form-control auth-input"
                      th:classappend="${#fields.hasErrors('name')} ? ' is-invalid'" maxlength="100" />
               <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error-message message-visible mt-1"></p>
             </div>
             <div class="col-12 col-sm-6">
-              <label for="lastName" class="form-label fw-semibold small text-secondary">Primer apellido</label>
+              <label for="lastName" class="account-label">Primer apellido</label>
               <input type="text" id="lastName" th:field="*{lastName}" class="form-control auth-input"
                      th:classappend="${#fields.hasErrors('lastName')} ? ' is-invalid'" maxlength="100" />
               <p th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" class="error-message message-visible mt-1"></p>
@@ -36,7 +41,7 @@
           </div>
 
           <div class="mb-3">
-            <label for="secondLastName" class="form-label fw-semibold small text-secondary">
+            <label for="secondLastName" class="account-label">
               Segundo apellido <span class="fw-normal text-muted">(opcional)</span>
             </label>
             <input type="text" id="secondLastName" th:field="*{secondLastName}" class="form-control auth-input"
@@ -44,7 +49,7 @@
           </div>
 
           <div class="mb-4">
-            <label for="username" class="form-label fw-semibold small text-secondary">Usuario</label>
+            <label for="username" class="account-label">Usuario</label>
             <input type="text" id="username" th:field="*{username}" class="form-control auth-input"
                    th:classappend="${#fields.hasErrors('username')} ? ' is-invalid'" maxlength="50" />
             <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error-message message-visible mt-1"></p>
@@ -59,6 +64,19 @@
     </div>
   </main>
 
+  <style>
+    .account-label { display:block; text-align:left; width:100%; margin-bottom:.35rem;
+      font-size:.8rem; font-weight:600; color:#6c757d; }
+  </style>
+  <script>
+    (function () {
+      const n = document.getElementById('name'), l = document.getElementById('lastName'),
+            a = document.getElementById('accountAvatar');
+      if (!n || !l || !a) return;
+      const up = () => { a.textContent = ((n.value.trim()[0] || '') + (l.value.trim()[0] || '')).toUpperCase() || 'U'; };
+      n.addEventListener('input', up); l.addEventListener('input', up);
+    })();
+  </script>
   <footer th:replace="~{fragments/layout :: footer}"></footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
