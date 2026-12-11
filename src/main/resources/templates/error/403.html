@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body>
+  <div th:replace="~{fragments/layout :: publicNavbar('/', 'Iniciar sesión')}"></div>
+
+  <main class="container py-5">
+    <div class="mx-auto text-center" style="max-width: 520px;">
+      <div class="display-4 fw-bold mb-2">403</div>
+      <h1 class="h4 fw-bold mb-2">Acceso denegado</h1>
+      <p class="text-muted mb-4" th:text="${error != null ? error : 'Tu sesión expiró o el token del formulario ya no es válido. Vuelve a intentarlo desde el inicio.'}">
+        Tu sesión expiró o el token del formulario ya no es válido.
+      </p>
+      <a th:href="@{/}" class="btn btn-dark rounded-pill px-4 fw-semibold">Volver al inicio</a>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

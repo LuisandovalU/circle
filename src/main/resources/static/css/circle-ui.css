@@ -1210,7 +1210,8 @@ body.map-page-body .circle-navbar {
     box-shadow: 0 0 0 1px rgba(13, 11, 22, 0.08), 0 12px 32px rgba(15, 23, 42, 0.16);
   }
 
-  .mobile-bottom-nav a {
+  .mobile-bottom-nav a,
+  .mobile-bottom-nav .mobile-nav-logout-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1229,13 +1230,15 @@ body.map-page-body .circle-navbar {
     transition: background-color 0.18s ease, color 0.18s ease;
   }
 
-  .mobile-bottom-nav a svg {
+  .mobile-bottom-nav a svg,
+  .mobile-bottom-nav .mobile-nav-logout-btn svg {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
   }
 
-  .mobile-bottom-nav a.active {
+  .mobile-bottom-nav a.active,
+  .mobile-bottom-nav .mobile-nav-logout-btn.active {
     background-color: #17171c;
     color: #ffffff;
   }
@@ -2543,3 +2546,8 @@ body.auth-split-body .circle-toast-stack {
 .auth-submit-btn:active {
   transform: translateY(0);
 }
+
+/* Logout por POST: el form envuelve al botón sin ocupar caja extra
+   (display:contents) para no romper el dock ni la barra inferior móvil. */
+.logout-form { display: contents; }
+.btn-reset-nav { background: none; border: none; font: inherit; cursor: pointer; }

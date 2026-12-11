@@ -10,7 +10,7 @@
   <link rel="stylesheet" type="text/css" th:href="@{/css/forms.css}" />
   <link rel="stylesheet" type="text/css" th:href="@{/css/tables.css}" />
   <link rel="stylesheet" type="text/css" th:href="@{/css/icons.css}" />
-  <link rel="stylesheet" type="text/css" th:href="@{/css/circle-ui.css(v=22)}" />
+  <link rel="stylesheet" type="text/css" th:href="@{/css/circle-ui.css(v=23)}" />
 </head>
 <body>
 
@@ -49,15 +49,18 @@
            class="circle-dock-link"
            th:classappend="${activePage == 'users'} ? ' is-active'">Usuarios</a>
         <span class="circle-dock-sep" aria-hidden="true"></span>
-        <a th:href="@{/logout}"
-           class="circle-dock-cta"
-           th:title="${session.usuarioSesion != null ? 'Cerrar sesión (' + session.usuarioSesion.fullName + ')' : 'Cerrar sesión'}">
-          <span>Salir</span>
-          <svg class="circle-dock-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M2.5 9.5 9.5 2.5"/>
-            <path d="M4 2.5h5.5V8"/>
-          </svg>
-        </a>
+        <form th:action="@{/logout}" method="post" class="logout-form">
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+          <button type="submit"
+             class="circle-dock-cta btn-reset-nav"
+             th:title="${session.usuarioSesion != null ? 'Cerrar sesión (' + session.usuarioSesion.fullName + ')' : 'Cerrar sesión'}">
+            <span>Salir</span>
+            <svg class="circle-dock-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 9.5 9.5 2.5"/>
+              <path d="M4 2.5h5.5V8"/>
+            </svg>
+          </button>
+        </form>
       </div>
     </nav>
 
@@ -104,14 +107,17 @@
         </svg>
         <span>Cuenta</span>
       </a>
-      <a th:href="@{/logout}">
-        <svg class="doodle-icon icon-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9.5 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.5"/>
-          <path d="M15 8l4 4-4 4"/>
-          <path d="M19 12H9.5"/>
-        </svg>
-        <span>Salir</span>
-      </a>
+      <form th:action="@{/logout}" method="post" class="logout-form">
+        <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+        <button type="submit" class="mobile-nav-logout-btn btn-reset-nav" aria-label="Salir">
+          <svg class="doodle-icon icon-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.5"/>
+            <path d="M15 8l4 4-4 4"/>
+            <path d="M19 12H9.5"/>
+          </svg>
+          <span>Salir</span>
+        </button>
+      </form>
     </nav>
   </div>
 

@@ -114,4 +114,35 @@ class CsrfFilterTest {
         assertTrue(called.get());
         assertNull(req.getSession(false));
     }
+
+    @Test
+    void postWithoutSessionRedirectsToLoginInsteadOfForbiddenPage() throws Exception {
+        // Sesión expirada (p. ej. tras redesplegar): el form viejo ya no trae
+        // sesión válida; se manda al acceso con sesión fresca, sin error seco.
+        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/contacts");
+        MockHttpServletResponse res = new MockHttpServletResponse();
+        AtomicBoolean called = chainCalled();
+
+        filter.doFilter(req, res, chain(called));
+
+        assertFalse(called.get());
+        assertEquals("/", res.getRedirectedUrl());
+    }
+
+    @Test
+    void postToApiWithWrongTokenReturnsJson403() throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/contacts");
+        MockHttpSession session = new MockHttpSession();
+        CsrfFilter.tokenFor(session);
+        req.setSession(session);
+        req.addParameter("_csrf", "token-falso");
+        MockHttpServletResponse res = new MockHttpServletResponse();
+        AtomicBoolean called = chainCalled();
+
+        filter.doFilter(req, res, chain(called));
+
+        assertFalse(called.get());
+        assertEquals(403, res.getStatus());
+        assertTrue(res.getContentAsString().contains("Token CSRF"));
+    }
 }

@@ -92,4 +92,16 @@ class LoginCtrlMockMvcTest {
                 .andExpect(view().name("index"))
                 .andExpect(model().attribute("errorMessage", "Usuario o contraseña incorrectos."));
     }
+
+    @Test
+    void logoutIsPostOnlyAndRedirectsHome() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("usuarioSesion",
+                User.builder().id(2).name("Juan").username("usuario2").build());
+
+        mockMvc.perform(post("/logout").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"))
+                .andExpect(flash().attributeExists("messageConfirmacion"));
+    }
 }

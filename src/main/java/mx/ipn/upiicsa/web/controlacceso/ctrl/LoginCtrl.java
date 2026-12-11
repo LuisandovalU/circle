@@ -74,7 +74,10 @@ public class LoginCtrl {
         return "redirect:/contacts";
     }
 
-    @GetMapping("/logout")
+    // Solo POST: cerrar sesión es una acción que muta estado y un GET sería
+    // disparable por cualquier imagen/enlace de un sitio tercero (CSRF de
+    // logout). La navegación lo hace con formularios POST + token _csrf.
+    @PostMapping("/logout")
     public String logout(HttpSession session, RedirectAttributes redirectAttributes) {
         session.invalidate();
         redirectAttributes.addFlashAttribute("messageConfirmacion", "Sesión cerrada correctamente.");

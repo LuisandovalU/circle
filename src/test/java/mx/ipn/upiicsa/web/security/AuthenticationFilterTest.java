@@ -69,4 +69,17 @@ class AuthenticationFilterTest {
         assertTrue(called.get());
         assertEquals("no-cache, no-store, must-revalidate", res2.getHeader("Cache-Control"));
     }
+
+    @Test
+    void apiWithoutSessionReturns401JsonInsteadOfRedirect() throws Exception {
+        MockHttpServletRequest req = request("/api/contacts");
+        MockHttpServletResponse res = new MockHttpServletResponse();
+        AtomicBoolean called = new AtomicBoolean(false);
+
+        filter.doFilter(req, res, (r, s) -> called.set(true));
+
+        assertFalse(called.get());
+        assertEquals(401, res.getStatus());
+        assertTrue(res.getContentAsString().contains("No autenticado"));
+    }
 }

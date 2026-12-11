@@ -86,17 +86,39 @@ public class CsrfFilter implements Filter {
         }
 
         HttpSession session = req.getSession(false);
-        String expected = session != null && session.getAttribute(SESSION_ATTR) instanceof String t ? t : null;
+        if (session == null) {
+            // Sesión expirada/inexistente (p. ej. tras un redespliegue): el
+            // navegador trae un form viejo cuyo token ya no existe. En vez de
+            // un 403 seco, se manda al acceso con sesión fresca.
+            if (path.startsWith("/api/")) {
+                writeJsonError(res, HttpServletResponse.SC_UNAUTHORIZED, "No autenticado");
+            } else {
+                res.sendRedirect(req.getContextPath() + "/");
+            }
+            return;
+        }
+        String expected = session.getAttribute(SESSION_ATTR) instanceof String t ? t : null;
         String provided = req.getParameter(PARAM_NAME);
         if (provided == null) provided = req.getHeader(HEADER_NAME);
 
         boolean valid = expected != null && provided != null && MessageDigest.isEqual(
                 expected.getBytes(StandardCharsets.UTF_8), provided.getBytes(StandardCharsets.UTF_8));
         if (!valid) {
-            res.sendError(HttpServletResponse.SC_FORBIDDEN,
-                    "Token CSRF inválido o ausente. Vuelve al formulario e inténtalo de nuevo.");
+            if (path.startsWith("/api/")) {
+                writeJsonError(res, HttpServletResponse.SC_FORBIDDEN, "Token CSRF inválido o ausente.");
+            } else {
+                // Página de error propia (templates/error/403.html), nunca Whitelabel.
+                res.sendError(HttpServletResponse.SC_FORBIDDEN,
+                        "Token CSRF inválido o ausente. Vuelve al formulario e inténtalo de nuevo.");
+            }
             return;
         }
         chain.doFilter(req, response);
+    }
+
+    private void writeJsonError(HttpServletResponse res, int status, String message) throws IOException {
+        res.setStatus(status);
+        res.setContentType("application/json;charset=UTF-8");
+        res.getWriter().write("{\"error\": \"" + message + "\"}");
     }
 }

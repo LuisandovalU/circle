@@ -70,7 +70,14 @@ public class AuthenticationFilter extends HttpFilter {
             chain.doFilter(request, response);
         } else {
             log.info("Acceso denegado sin sesión a: {}", path);
-            response.sendRedirect(contextPath + "/");
+            if (path.startsWith("/api/")) {
+                // La API responde JSON, no un redirect HTML a la pantalla de acceso.
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"error\": \"No autenticado\"}");
+            } else {
+                response.sendRedirect(contextPath + "/");
+            }
         }
     }
 }
