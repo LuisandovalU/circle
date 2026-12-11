@@ -2,6 +2,7 @@ package mx.ipn.upiicsa.web.contacts.service;
 
 import lombok.RequiredArgsConstructor;
 import mx.ipn.upiicsa.web.contacts.model.ContactType;
+import mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa;
 import mx.ipn.upiicsa.web.contacts.persistence.repository.ContactTypeJpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,16 +27,11 @@ public class ContactTypesService {
 
     public List<ContactType> findActive() {
         return repository.findByActiveTrueOrderByIdAsc().stream()
-                .map(mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa::toEntity).toList();
-    }
-
-    public List<ContactType> findAll() {
-        return repository.findAllByOrderByIdAsc().stream()
-                .map(mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa::toEntity).toList();
+                .map(ContactTypeJpa::toEntity).toList();
     }
 
     public Optional<ContactType> findById(Integer idType) {
         return repository.findById(idType)
-                .map(mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa::toEntity);
+                .map(ContactTypeJpa::toEntity);
     }
 }

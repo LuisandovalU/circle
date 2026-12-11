@@ -9,7 +9,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -29,12 +28,6 @@ import java.util.Optional;
 public class UserService {
     private final UserJpaRepository repository;
     private final PasswordEncoder passwordEncoder;
-
-    @Transactional(readOnly = true)
-    public List<User> findAll() {
-        return repository.findAll().stream()
-                .map(UserJpa::toEntity).toList();
-    }
 
     @Transactional(readOnly = true)
     public Optional<User> findById(Integer idUsuario) {

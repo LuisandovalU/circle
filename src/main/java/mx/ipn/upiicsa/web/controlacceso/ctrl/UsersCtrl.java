@@ -15,6 +15,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -36,8 +37,8 @@ public class UsersCtrl {
     @GetMapping("/users")
     public String index(@CurrentUser User currentUser, Model model) {
         var usersDto = currentUser == null
-                ? java.util.List.<UserDto>of()
-                : java.util.List.of(UserDto.fromEntity(currentUser));
+                ? List.<UserDto>of()
+                : List.of(UserDto.fromEntity(currentUser));
         model.addAttribute("personas", usersDto);
         model.addAttribute("activePage", "users");
         return "users/index";

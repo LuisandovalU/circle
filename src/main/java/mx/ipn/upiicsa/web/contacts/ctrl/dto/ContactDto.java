@@ -3,6 +3,7 @@ package mx.ipn.upiicsa.web.contacts.ctrl.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import mx.ipn.upiicsa.web.common.util.NameFormatter;
 import mx.ipn.upiicsa.web.contacts.model.Contact;
 import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
 import java.util.ArrayList;
@@ -68,24 +69,11 @@ public class ContactDto {
     }
 
     public String getFullName() {
-        StringBuilder sb = new StringBuilder();
-        if (name != null && !name.isBlank()) sb.append(name.trim());
-        if (lastName != null && !lastName.isBlank()) {
-            if (!sb.isEmpty()) sb.append(" ");
-            sb.append(lastName.trim());
-        }
-        if (secondLastName != null && !secondLastName.isBlank()) {
-            if (!sb.isEmpty()) sb.append(" ");
-            sb.append(secondLastName.trim());
-        }
-        return sb.toString();
+        return NameFormatter.fullNameOf(name, lastName, secondLastName);
     }
 
     public String getInitials() {
-        String a = (name != null && !name.isBlank()) ? name.trim().substring(0, 1) : "";
-        String b = (lastName != null && !lastName.isBlank()) ? lastName.trim().substring(0, 1) : "";
-        String res = (a + b).toUpperCase();
-        return res.isEmpty() ? "C" : res;
+        return NameFormatter.initialsOf(name, lastName, "C");
     }
 
     public String getFirstLetter() {

@@ -1,6 +1,7 @@
 package mx.ipn.upiicsa.web.controlacceso.ctrl.dto;
 
 import lombok.*;
+import mx.ipn.upiicsa.web.common.util.NameFormatter;
 import mx.ipn.upiicsa.web.controlacceso.model.User;
 
 /**
@@ -33,10 +34,6 @@ public class UserDto {
     }
 
     public String getFullName() {
-        StringBuilder sb = new StringBuilder();
-        if (name != null) sb.append(name);
-        if (lastName != null) sb.append(" ").append(lastName);
-        if (secondLastName != null && !secondLastName.isBlank()) sb.append(" ").append(secondLastName);
-        return sb.toString().trim();
+        return NameFormatter.fullNameOf(name, lastName, secondLastName);
     }
 }

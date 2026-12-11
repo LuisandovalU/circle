@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
 import mx.ipn.upiicsa.web.contacts.persistence.entity.ContactMethodJpa;
+import mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa;
 import mx.ipn.upiicsa.web.contacts.persistence.repository.ContactMethodJpaRepository;
 import mx.ipn.upiicsa.web.contacts.persistence.repository.ContactTypeJpaRepository;
 import org.springframework.stereotype.Service;
@@ -49,7 +50,7 @@ public class ContactMethodsService {
 
     @Transactional
     public ContactMethod create(Integer idContact, Integer idUser, ContactMethod method) {
-        mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa type =
+        ContactTypeJpa type =
                 typeRepository.findById(method.getIdType())
                         .orElseThrow(() -> new EntityNotFoundException("Tipo de contacto no encontrado"));
         if (!Boolean.TRUE.equals(type.getActive())) {
@@ -72,7 +73,7 @@ public class ContactMethodsService {
     public ContactMethod update(Integer idMethod, Integer idUser, ContactMethod updated) {
         // Se modifica la entidad administrada (dirty checking), sin reconstruirla.
         ContactMethodJpa managed = findManagedByIdAndUser(idMethod, idUser);
-        mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa type =
+        ContactTypeJpa type =
                 typeRepository.findById(updated.getIdType())
                         .orElseThrow(() -> new EntityNotFoundException("Tipo de contacto no encontrado"));
         if (!Boolean.TRUE.equals(type.getActive())) {
@@ -118,14 +119,14 @@ public class ContactMethodsService {
      * @throws IllegalArgumentException con mensaje en español si el formato no coincide
      */
     private void validateValueFormat(String value,
-                                     mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa type) {
+                                     ContactTypeJpa type) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("El valor del medio es obligatorio");
         }
         String val = value.trim();
         String typeName = type.getName() == null ? "" : type.getName().toLowerCase();
         if (typeName.contains("correo")) {
-            if (!val.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            if (!isValidEmail(val)) {
                 throw new IllegalArgumentException(
                         "El correo electrónico tiene un formato inválido. Ejemplo: nombre@dominio.com");
             }
@@ -150,6 +151,27 @@ public class ContactMethodsService {
             }
         }
         // Tipos futuros no listados: basta con que el valor no esté vacío.
+    }
+
+    /**
+     * Correo válido sin regex (evita backtracking super-lineal, Sonar S8786):
+     * exactamente una {@code @}, local y dominio sin espacios ni vacíos, y un
+     * dominio con al menos un punto y etiquetas no vacías (TLD de 2+ letras).
+     */
+    private boolean isValidEmail(String val) {
+        int at = val.indexOf('@');
+        if (at <= 0 || at != val.lastIndexOf('@') || at == val.length() - 1) return false;
+        String local = val.substring(0, at);
+        String domain = val.substring(at + 1);
+        if (local.chars().anyMatch(Character::isWhitespace)) return false;
+        if (domain.chars().anyMatch(Character::isWhitespace)) return false;
+        int lastDot = domain.lastIndexOf('.');
+        if (lastDot <= 0 || lastDot == domain.length() - 1) return false;
+        for (String label : domain.split("\\.")) {
+            if (label.isBlank()) return false;
+        }
+        String tld = domain.substring(lastDot + 1);
+        return tld.length() >= 2 && tld.chars().allMatch(Character::isLetter);
     }
 
     /** Un teléfono es válido si, quitando espacios/guiones/paréntesis, quedan solo dígitos (con + inicial opcional). */
