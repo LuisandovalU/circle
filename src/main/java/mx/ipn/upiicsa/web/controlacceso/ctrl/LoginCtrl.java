@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.web.controlacceso.ctrl;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -45,15 +46,20 @@ public class LoginCtrl {
      */
     @PostMapping("/")
     public String procesarLogin(@Valid @ModelAttribute("usuarioDto") LoginDto user,
-                                BindingResult result, Model model,
-                                HttpSession session,
-                                RedirectAttributes redirectAttributes) {
+                                 BindingResult result, Model model,
+                                 HttpSession session, HttpServletRequest request,
+                                 RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) return "index";
         Optional<User> resultadoUsuario = loginService.login(user.getUsername(), user.getPassword());
         if (resultadoUsuario.isPresent()) {
             User autenticado = resultadoUsuario.get();
             autenticado.setPassword(null);
-            session.setAttribute("usuarioSesion", autenticado);
+            // Rotación de sesión al autenticar (anti session-fixation): se
+            // invalida la sesión anónima y se abre una nueva, con id y token
+            // CSRF distintos. El flujo visible para el usuario no cambia.
+            session.invalidate();
+            HttpSession nuevaSesion = request.getSession(true);
+            nuevaSesion.setAttribute("usuarioSesion", autenticado);
             redirectAttributes.addFlashAttribute("message", "Bienvenido, " + autenticado.getFullName() + ".");
             return "redirect:/contacts";
         }

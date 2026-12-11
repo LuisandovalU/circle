@@ -30,6 +30,7 @@
               method="POST"
               th:method="${isEdit} ? 'PUT' : 'POST'"
               novalidate>
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
 
           <div class="mb-3">
             <label for="idType" class="form-label fw-semibold small text-secondary">Tipo de contacto</label>

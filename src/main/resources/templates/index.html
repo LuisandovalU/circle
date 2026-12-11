@@ -42,6 +42,7 @@
         <div th:replace="~{fragments/layout :: alerts}"></div>
 
         <form th:action="@{/}" th:object="${usuarioDto}" method="POST" class="auth-clean-form" id="loginForm" novalidate>
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
           <div class="mb-3">
             <label for="username" class="form-label fw-semibold small text-secondary">Usuario</label>
             <div class="auth-field-wrap" th:classappend="${#fields.hasErrors('username')} ? ' is-invalid-wrap'">

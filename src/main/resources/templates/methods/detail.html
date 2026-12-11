@@ -35,6 +35,7 @@
             <form th:action="@{/contacts/{ref}/methods/{mid}(ref=${contact.id}, mid=${method.id})}"
                   method="POST" th:method="DELETE"
                   onsubmit="return confirm('¿Eliminar este medio de contacto?');">
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
               <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">Eliminar</button>
             </form>
           </div>

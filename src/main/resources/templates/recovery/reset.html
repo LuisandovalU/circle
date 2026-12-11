@@ -13,6 +13,7 @@
         <p class="text-muted small mb-4">Escribe la nueva contraseña (mínimo 6 caracteres). El enlace solo sirve una vez.</p>
 
         <form th:action="@{/reset-password}" th:object="${resetDto}" method="POST" novalidate>
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
           <input type="hidden" th:field="*{token}" />
           <p th:if="${#fields.hasErrors('token')}" th:errors="*{token}" class="error-message message-visible mt-1"></p>
 

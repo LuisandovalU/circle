@@ -143,6 +143,7 @@
               <form th:action="@{/contacts/{ref}/methods/{mid}(ref=${contact.id}, mid=${m.id})}"
                     method="POST" th:method="DELETE"
                     onsubmit="return confirm('¿Eliminar este medio de contacto?');">
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
                 <button type="submit" class="dropdown-item text-danger">Eliminar</button>
               </form>
             </li>
@@ -166,6 +167,7 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <form th:action="@{/contacts/{id}(id=${contact.id})}" method="POST" th:method="DELETE">
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
           <div class="modal-header">
             <h5 class="modal-title">Eliminar contacto</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>

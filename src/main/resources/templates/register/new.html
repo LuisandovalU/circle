@@ -42,6 +42,7 @@
         <div th:replace="~{fragments/layout :: alerts}"></div>
 
         <form th:action="@{/register}" th:object="${registerUserDto}" method="POST" class="auth-clean-form" novalidate>
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
           <div class="row g-3 mb-3">
             <div class="col-12 col-sm-6">
               <label for="name" class="form-label fw-semibold small text-secondary">Nombre</label>

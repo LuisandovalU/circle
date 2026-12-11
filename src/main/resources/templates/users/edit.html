@@ -25,6 +25,7 @@
         </div>
 
         <form th:action="@{/users/{id}(id=${id})}" th:object="${userDto}" method="POST" th:method="PUT" novalidate>
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
           <div class="row g-3 mb-3">
             <div class="col-12 col-sm-6">
               <label for="name" class="account-label">Nombre</label>
