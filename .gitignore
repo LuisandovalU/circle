@@ -19,3 +19,11 @@ Thumbs.db
 # Logs & temporary files
 *.log
 *.tmp
+
+# Secretos y entregables (nunca al repositorio)
+.env
+.env.*
+*.pem
+*.key
+*.tar.gz
+entregas/
