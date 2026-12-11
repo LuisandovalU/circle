@@ -55,10 +55,10 @@ Está construido siguiendo la arquitectura por capas del curso —**Controller �
 
 ## Capturas de pantalla
 
-**Acceso y registro** — una sola imagen: inicio de sesión a la izquierda, crear cuenta a la derecha (misma pantalla dividida).
+**Acceso** — inicio de sesión (el registro usa la misma pantalla dividida):
 
 <div align="center">
-<img src="docs/images/acceso-registro.png" alt="Acceso y registro de Circle en una sola imagen: inicio de sesión a la izquierda y formulario de registro a la derecha" width="980" />
+<img src="docs/images/login.png" alt="Inicio de sesión de Circle: Tu círculo, en un solo lugar — formulario Bienvenido con usuario y contraseña" width="860" />
 </div>
 
 | Lista de contactos con Circle Compass | Ficha de detalle con medios y acciones directas |
@@ -129,11 +129,38 @@ Capas y responsabilidades (un solo sentido de dependencia):
 | Persistencia | Entidades JPA dueñas de las FK y repositorios Spring Data | `*/persistence` |
 | Errores | `@ControllerAdvice`: acceso denegado / no encontrado → redirect con mensaje a la sección correcta | `common/exception` |
 
-**Flujo de acceso (login):**
+**Flujo de acceso (login)** — diagrama de secuencia UML:
 
-<div align="center">
-<img src="docs/images/flujo-login.png" alt="Flujo de inicio de sesión: POST /, LoginCtrl valida, LoginService busca por username, decisión BCrypt matches; si coincide crea sesión y redirige a /contacts, si no muestra el error en español" width="620" />
-</div>
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"actorBkg":"#17181C","actorBorder":"#17181C","actorTextColor":"#FFFFFF","actorLineColor":"#9CA3AF","signalColor":"#16A34A","signalTextColor":"#111827","labelBoxBkgColor":"#17181C","labelBoxBorderColor":"#17181C","labelTextColor":"#FFFFFF","noteBkgColor":"#ECFDF5","noteBorderColor":"#16A34A"}}}%%
+sequenceDiagram
+    autonumber
+    box rgb(239, 246, 255) Presentación
+        actor U as Usuario
+        participant C as LoginCtrl
+    end
+    box rgb(255, 251, 235) Servicio
+        participant S as LoginService
+        participant B as BCryptPasswordEncoder
+    end
+    box rgb(245, 243, 255) Persistencia
+        participant R as UserJpaRepository
+    end
+    U->>+C: POST / username + password
+    C->>C: @Valid campos no vacíos
+    C->>+S: login(username, password)
+    S->>+R: findByUsernameIgnoreCase(username)
+    R-->>-R: usuario con hash BCrypt
+    S->>+B: matches(password, hash)
+    B-->>-B: true / false
+    alt matches = true
+        S-->>C: usuario autenticado (password = null)
+        C-->>-U: sesión + redirect /contacts
+    else matches = false
+        S-->>C: Optional.empty
+        C-->>-U: index + "Usuario o contraseña incorrectos."
+    end
+```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
