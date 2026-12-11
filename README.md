@@ -61,17 +61,35 @@ Está construido siguiendo la arquitectura por capas del curso —**Controller �
 <img src="docs/images/login.png" alt="Inicio de sesión de Circle: Tu círculo, en un solo lugar — formulario Bienvenido con usuario y contraseña" width="860" />
 </div>
 
-| Lista de contactos con Circle Compass | Ficha de detalle con medios y acciones directas |
-|---|---|
-| ![Lista de contactos de Circle agrupada por letra, con buscador, filtros por tipo y brújula A-Z a la derecha](docs/images/contactos.png) | ![Ficha de Alejandro Mendoza Castillo con sus medios: teléfono móvil, correo y WhatsApp, cada uno con su botón de acción](docs/images/detalle.png) |
+**Lista de contactos con Circle Compass**
+
+<div align="center">
+<img src="docs/images/contactos.png" alt="Lista de contactos de Circle agrupada por letra, con buscador, filtros por tipo y brújula A-Z a la derecha" width="980" />
+</div>
+
+**Ficha de detalle con medios y acciones directas**
+
+<div align="center">
+<img src="docs/images/detalle.png" alt="Ficha de Alejandro Mendoza Castillo con sus medios: teléfono móvil, correo y WhatsApp, cada uno con su botón de acción" width="980" />
+</div>
 
 **Mapa interactivo** — cada contacto con dirección aparece como pin (MapLibre + OpenStreetMap, sin API keys):
 
-![Mapa mundial de Circle con pines agrupados por ciudad sobre los contactos del usuario](docs/images/mapa.png)
+<div align="center">
+<img src="docs/images/mapa.png" alt="Mapa mundial de Circle con pines agrupados por ciudad sobre los contactos del usuario" width="560" />
+</div>
 
-| Mi cuenta (solo datos propios) | Móvil (375–390 px) |
-|---|---|
-| ![Página Mi cuenta de Circle mostrando únicamente la cuenta del usuario en sesión](docs/images/mi-cuenta.png) | ![Circle en móvil: cabecera minimalista con solo el logo, lista de contactos y barra inferior de navegación](docs/images/contactos-movil.png) |
+**Mi cuenta (solo datos propios)**
+
+<div align="center">
+<img src="docs/images/mi-cuenta.png" alt="Página Mi cuenta de Circle mostrando únicamente la cuenta del usuario en sesión" width="480" />
+</div>
+
+**Móvil (375–390 px)**
+
+<div align="center">
+<img src="docs/images/contactos-movil.png" alt="Circle en móvil: cabecera minimalista con solo el logo, lista de contactos y barra inferior de navegación" width="320" />
+</div>
 
 ## Funcionalidades y rubrica
 
