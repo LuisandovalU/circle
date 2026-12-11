@@ -204,7 +204,7 @@ sequenceDiagram
 
 ## Esquema de base de datos
 
-Cuatro tablas, llaves foráneas con `ON DELETE CASCADE` del padre hacia los medios, secuencias para los IDs y `spring.jpa.hibernate.ddl-auto=none` (el esquema lo manda SQL, no Hibernate):
+Cuatro tablas, llaves foráneas con `ON DELETE CASCADE` del padre hacia los medios, secuencias para los IDs y `spring.jpa.hibernate.ddl-auto=none` (el esquema lo manda SQL, no Hibernate). Los nombres físicos (`tag01…`, `cag01…`, BD `agenda-web`) vienen del proyecto base **ejemplo-05** del curso, como cita el encabezado de `database/create.sql`; el documento de requerimientos (§3) define las **entidades y relaciones** (Usuario, Contacto, Medio de contacto, Tipo de contacto), no los nombres de tablas o columnas, y este esquema las cumple tal cual:
 
 ```mermaid
 erDiagram
