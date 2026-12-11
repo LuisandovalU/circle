@@ -55,9 +55,11 @@ Está construido siguiendo la arquitectura por capas del curso —**Controller �
 
 ## Capturas de pantalla
 
-| Acceso | Registro |
-|---|---|
-| ![Inicio de sesión de Circle con su pantalla dividida](docs/images/login.png) | ![Formulario de registro de cuenta nueva de Circle](docs/images/registro.png) |
+**Acceso y registro** — una sola imagen: inicio de sesión a la izquierda, crear cuenta a la derecha (misma pantalla dividida).
+
+<div align="center">
+<img src="docs/images/acceso-registro.png" alt="Acceso y registro de Circle en una sola imagen: inicio de sesión a la izquierda y formulario de registro a la derecha" width="980" />
+</div>
 
 | Lista de contactos con Circle Compass | Ficha de detalle con medios y acciones directas |
 |---|---|
@@ -69,7 +71,7 @@ Está construido siguiendo la arquitectura por capas del curso —**Controller �
 
 | Mi cuenta (solo datos propios) | Móvil (375–390 px) |
 |---|---|
-| ![Página Mi cuenta de Circle mostrando únicamente la cuenta del usuario en sesión](docs/images/mi-cuenta.png) | ![Circle en móvil: cabecera con menú hamburguesa, lista de contactos y barra inferior de navegación](docs/images/contactos-movil.png) |
+| ![Página Mi cuenta de Circle mostrando únicamente la cuenta del usuario en sesión](docs/images/mi-cuenta.png) | ![Circle en móvil: cabecera minimalista con solo el logo, lista de contactos y barra inferior de navegación](docs/images/contactos-movil.png) |
 
 ## Funcionalidades y rubrica
 
@@ -81,7 +83,7 @@ Cada criterio de la rúbrica tiene una implementación concreta y, cuando aplica
 | **MVC / REST (20%)** | Controladores delgados (reciben → delegan → vista); lógica de negocio en `*Service`; sin capa Dao redundante ni clases `*Bs`; usuario en sesión vía `@CurrentUser` (sin repetir `session.getAttribute`); rutas REST con `/{id}`; borrado con **modal** Bootstrap + `DELETE` (adiós `/destroy`); errores centralizados con `@ControllerAdvice` (redirect + flash a la sección correcta) | `contacts/ctrl`, `contacts/service`, `security/CurrentUserResolver`, `common/exception/GlobalControllerAdvice` |
 | **JPA (20%)** | Relaciones `@ManyToOne`/`@OneToMany` **dueñas de la FK** (sin `Integer` duplicados), todo `FetchType.LAZY`; `JOIN FETCH` solo en listado y detalle para evitar **N+1**; `@Transactional(readOnly)` en lecturas y `@Transactional` en escrituras; restricciones `nullable/length/unique` coherentes con la BD; índices por FK | `persistence/entity`, `persistence/repository` (queries `findWith…By…`), anotaciones en servicios |
 | **Revisión (20%)** | **24 pruebas** (`mvn test`): servicios, validaciones, duplicados, hash/login, cuenta propia y un **MockMvc de aislamiento** (un usuario no ve contactos de otro); configuración por **variables de entorno** (`DB_URL/DB_USER/DB_PASSWORD`), sin secretos en el repo; este README; `.gitignore` completo | `src/test/java`, secciones [Pruebas](#pruebas) y [Puesta en marcha](#puesta-en-marcha) |
-| **Extras (+20%)** | Bootstrap 5 por CDN con formularios estilizados (`form-label`, `form-control`, `btn`); **alertas** `alert alert-success/danger alert-dismissible`; navbar con `navbar-toggler` en móvil + dock flotante en escritorio y barra inferior móvil; confirmaciones con `modal`; diseño responsive (breakpoints 576/768/992) | `templates/fragments/layout.html`, `static/css/circle-ui.css` |
+| **Extras (+20%)** | Bootstrap 5 por CDN con formularios estilizados (`form-label`, `form-control`, `btn`); **alertas** `alert alert-success/danger alert-dismissible`; navegación responsive a dos niveles —dock flotante en escritorio y barra inferior fija en móvil (cabecera móvil minimalista solo con logo, sin hamburguesa)—; confirmaciones con `modal`; diseño responsive (breakpoints 576/768/992) | `templates/fragments/layout.html`, `static/css/circle-ui.css` |
 
 > Todo el detalle de cada fila es verificable en el código: abre la clase citada y verás exactamente la regla descrita.
 
@@ -112,16 +114,9 @@ Los formularios HTML usan `POST` + campo `_method` (`spring.mvc.hiddenmethod.fil
 
 ## Arquitectura
 
-```mermaid
-flowchart LR
-    U([Navegador]) --> AF[AuthenticationFilter<br/>protege rutas privadas]
-    AF --> CT[Controllers · ctrl<br/>reciben, delegan, responden vista]
-    CT --> SV[Services · service<br/>reglas de negocio y transacciones]
-    SV --> RP[JpaRepository<br/>consultas derivadas y JOIN FETCH]
-    RP --> DB[(PostgreSQL<br/>ddl-auto = none)]
-    CT --> VW[Vistas Thymeleaf + Bootstrap 5<br/>JS modular en static/]
-    VW --> U
-```
+<div align="center">
+<img src="docs/images/diagrama-arquitectura.png" alt="Diagrama de arquitectura de Circle: el usuario entra por las vistas Thymeleaf, pasa el filtro de seguridad, los controladores delegan en los servicios, estos usan los repositorios JPA y terminan en PostgreSQL" width="1000" />
+</div>
 
 Capas y responsabilidades (un solo sentido de dependencia):
 
@@ -136,23 +131,9 @@ Capas y responsabilidades (un solo sentido de dependencia):
 
 **Flujo de acceso (login):**
 
-```mermaid
-sequenceDiagram
-    participant U as Usuario
-    participant C as LoginCtrl
-    participant S as LoginService
-    participant R as UserJpaRepository
-    U->>C: POST / (username, password)
-    C->>S: login(username, password)
-    S->>R: findByUsernameIgnoreCase
-    alt BCrypt matches
-        R-->>S: usuario con hash
-        S-->>C: usuario autenticado
-        C->>U: sesión + redirect /contacts
-    else no coincide
-        C->>U: index con error en español
-    end
-```
+<div align="center">
+<img src="docs/images/flujo-login.png" alt="Flujo de inicio de sesión: POST /, LoginCtrl valida, LoginService busca por username, decisión BCrypt matches; si coincide crea sesión y redirige a /contacts, si no muestra el error en español" width="620" />
+</div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -160,40 +141,9 @@ sequenceDiagram
 
 Cuatro tablas, llaves foráneas con `ON DELETE CASCADE` del padre hacia los medios, secuencias para los IDs y `spring.jpa.hibernate.ddl-auto=none` (el esquema lo manda SQL, no Hibernate):
 
-```mermaid
-erDiagram
-    USUARIO ||--o{ CONTACTO : "tiene"
-    CONTACTO ||--o{ MEDIO_CONTACTO : "tiene"
-    TIPO_CONTACTO ||--o{ MEDIO_CONTACTO : "clasifica"
-    USUARIO {
-        int id_usuario PK
-        string tx_nombre
-        string tx_primer_apellido
-        string tx_segundo_apellido
-        string tx_username UK
-        string tx_password "BCrypt (60)"
-    }
-    CONTACTO {
-        int id_contacto PK
-        int fk_id_usuario FK
-        string tx_nombre
-        string tx_primer_apellido
-        string tx_segundo_apellido
-        string tx_apodo
-    }
-    MEDIO_CONTACTO {
-        int id_medio_contacto PK
-        int fk_id_contacto FK
-        int fk_id_tipo FK
-        string tx_valor
-    }
-    TIPO_CONTACTO {
-        int id_tipo PK
-        string tx_nombre
-        string tx_descripcion
-        bool st_activo
-    }
-```
+<div align="center">
+<img src="docs/images/diagrama-bd.png" alt="Esquema de la base de datos de Circle: tag01_usuario (PK usuario, UK username) tiene 1 a N contactos en tag02_contacto; cada contacto tiene 1 a N medios en tag03_medio_contacto, clasificados por cag01_tipo_contacto, con sus tipos, longitudes y llaves marcadas" width="1000" />
+</div>
 
 | Tabla | Columnas (tipo · reglas) | Llaves e índices |
 |---|---|---|
