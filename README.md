@@ -132,9 +132,23 @@ Los formularios HTML usan `POST` + campo `_method` (`spring.mvc.hiddenmethod.fil
 
 ## Arquitectura
 
-<div align="center">
-<img src="docs/images/diagrama-arquitectura.png" alt="Diagrama de arquitectura de Circle: el usuario entra por las vistas Thymeleaf, pasa el filtro de seguridad, los controladores delegan en los servicios, estos usan los repositorios JPA y terminan en PostgreSQL" width="1000" />
-</div>
+```mermaid
+flowchart LR
+    U([Usuario]) --> F[AuthenticationFilter]
+    F --> CC[ContactsCtrl<br/>ContactMethodsCtrl]
+    F --> AC[LoginCtrl · RegisterCtrl · UsersCtrl]
+    CC --> CS[ContactsService]
+    CC --> MS[ContactMethodsService]
+    AC --> US[LoginService · UserService]
+    US --> BC[BCryptPasswordEncoder]
+    CS --> JR[JpaRepositories]
+    MS --> JR
+    US --> JR
+    JR --> DB[(PostgreSQL)]
+    CC -.-> V[Vistas Thymeleaf + Bootstrap]
+    AC -.-> V
+    V --> U
+```
 
 Capas y responsabilidades (un solo sentido de dependencia):
 
@@ -150,33 +164,26 @@ Capas y responsabilidades (un solo sentido de dependencia):
 **Flujo de acceso (login)** — diagrama de secuencia UML:
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"actorBkg":"#17181C","actorBorder":"#17181C","actorTextColor":"#FFFFFF","actorLineColor":"#9CA3AF","signalColor":"#16A34A","signalTextColor":"#111827","labelBoxBkgColor":"#17181C","labelBoxBorderColor":"#17181C","labelTextColor":"#FFFFFF","noteBkgColor":"#ECFDF5","noteBorderColor":"#16A34A"}}}%%
 sequenceDiagram
     autonumber
-    box rgb(239, 246, 255) Presentación
-        actor U as Usuario
-        participant C as LoginCtrl
-    end
-    box rgb(255, 251, 235) Servicio
-        participant S as LoginService
-        participant B as BCryptPasswordEncoder
-    end
-    box rgb(245, 243, 255) Persistencia
-        participant R as UserJpaRepository
-    end
+    participant U as Usuario
+    participant C as LoginCtrl
+    participant S as LoginService
+    participant B as BCryptPasswordEncoder
+    participant R as UserJpaRepository
     U->>+C: POST / username + password
     C->>C: @Valid campos no vacíos
-    C->>+S: login(username, password)
-    S->>+R: findByUsernameIgnoreCase(username)
+    C->>+S: login username password
+    S->>+R: findByUsernameIgnoreCase
     R-->>-R: usuario con hash BCrypt
-    S->>+B: matches(password, hash)
-    B-->>-B: true / false
-    alt matches = true
-        S-->>C: usuario autenticado (password = null)
-        C-->>-U: sesión + redirect /contacts
-    else matches = false
+    S->>+B: matches password hash
+    B-->>-B: true o false
+    alt matches true
+        S-->>C: usuario autenticado
+        C-->>-U: sesión y redirect a /contacts
+    else matches false
         S-->>C: Optional.empty
-        C-->>-U: index + "Usuario o contraseña incorrectos."
+        C-->>-U: index con error en español
     end
 ```
 
