@@ -130,6 +130,11 @@
           </button>
           <ul class="dropdown-menu dropdown-menu-end dropdown-menu-crud">
             <li>
+              <a class="dropdown-item" th:href="@{/contacts/{ref}/methods/{mid}(ref=${contact.id}, mid=${m.id})}">
+                <span>Ver</span>
+              </a>
+            </li>
+            <li>
               <a class="dropdown-item" th:href="@{/contacts/{ref}/methods/{mid}/edit(ref=${contact.id}, mid=${m.id})}">
                 <span>Editar</span>
               </a>

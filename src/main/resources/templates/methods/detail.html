@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Medio de contacto')}"></head>
+<body class="has-app-nav">
+  <div th:replace="~{fragments/layout :: navbar('contacts')}"></div>
+
+  <main class="container page-container">
+    <div class="mx-auto" style="max-width: 640px;">
+      <nav aria-label="breadcrumb" class="circle-breadcrumb mb-3">
+        <a th:href="@{/contacts}" class="circle-crumb-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Contactos</span>
+        </a>
+        <span class="circle-crumb-sep" aria-hidden="true">/</span>
+        <a th:href="@{/contacts/{ref}(ref=${contact.id})}" class="circle-crumb-link" th:text="${contact.fullName}">Contacto</a>
+        <span class="circle-crumb-sep" aria-hidden="true">/</span>
+        <span class="circle-crumb-current">Medio de contacto</span>
+      </nav>
+
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <section class="circle-form-card">
+        <h1 class="h4 fw-bold mb-1" th:text="${method.type != null ? method.type.name : 'Medio'}">Tipo</h1>
+        <p class="text-muted small mb-4">Medio de <strong class="text-dark" th:text="${contact.fullName}">Contacto</strong></p>
+
+        <div class="mb-4">
+          <span class="profile-field-label d-block mb-1">Valor</span>
+          <span class="fs-5 fw-semibold text-break" th:text="${method.value}">5512345678</span>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <a th:href="@{/contacts/{ref}(ref=${contact.id})}" class="btn btn-light rounded-pill px-4 fw-semibold">Volver al contacto</a>
+          <div class="d-flex gap-2">
+            <a th:href="@{/contacts/{ref}/methods/{mid}/edit(ref=${contact.id}, mid=${method.id})}" class="btn btn-outline-dark rounded-pill px-4 fw-semibold">Editar</a>
+            <form th:action="@{/contacts/{ref}/methods/{mid}(ref=${contact.id}, mid=${method.id})}"
+                  method="POST" th:method="DELETE"
+                  onsubmit="return confirm('¿Eliminar este medio de contacto?');">
+              <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">Eliminar</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

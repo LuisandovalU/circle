@@ -75,6 +75,20 @@ public class ContactMethodsCtrl {
         return "redirect:/contacts/" + contactId;
     }
 
+    // Consulta de UN medio (lista oficial del proyecto): recurso propio con
+    // GET, verificando que el medio pertenezca al contacto de la URL y que
+    // ese contacto sea del usuario en sesión (§4.2 + §4.5).
+    @GetMapping("/{methodId}")
+    public String detail(@CurrentUser User user, @PathVariable Integer contactId,
+                         @PathVariable Integer methodId, Model model) {
+        Contact contact = contactsService.requireByIdAndUser(contactId, user.getId());
+        ContactMethod method = contactMethodsService.requireMethodInContact(methodId, contactId, user.getId());
+        model.addAttribute("contact", ContactDto.fromEntity(contact));
+        model.addAttribute("method", method);
+        model.addAttribute(ATTR_ACTIVE_PAGE, PAGE_CONTACTS);
+        return "methods/detail";
+    }
+
     @GetMapping("/{methodId}/edit")
     public String showEditForm(@CurrentUser User user, @PathVariable Integer contactId,
                                @PathVariable Integer methodId, Model model) {
