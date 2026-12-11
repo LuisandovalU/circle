@@ -168,9 +168,40 @@ sequenceDiagram
 
 Cuatro tablas, llaves foráneas con `ON DELETE CASCADE` del padre hacia los medios, secuencias para los IDs y `spring.jpa.hibernate.ddl-auto=none` (el esquema lo manda SQL, no Hibernate):
 
-<div align="center">
-<img src="docs/images/diagrama-bd.png" alt="Esquema de la base de datos de Circle: tag01_usuario (PK usuario, UK username) tiene 1 a N contactos en tag02_contacto; cada contacto tiene 1 a N medios en tag03_medio_contacto, clasificados por cag01_tipo_contacto, con sus tipos, longitudes y llaves marcadas" width="1000" />
-</div>
+```mermaid
+erDiagram
+    USUARIO ||--o{ CONTACTO : "tiene"
+    CONTACTO ||--o{ MEDIO_CONTACTO : "tiene"
+    TIPO_CONTACTO ||--o{ MEDIO_CONTACTO : "clasifica"
+    USUARIO {
+        int id_usuario PK
+        string tx_nombre
+        string tx_primer_apellido
+        string tx_segundo_apellido
+        string tx_username UK
+        string tx_password "BCrypt (60)"
+    }
+    CONTACTO {
+        int id_contacto PK
+        int fk_id_usuario FK
+        string tx_nombre
+        string tx_primer_apellido
+        string tx_segundo_apellido
+        string tx_apodo
+    }
+    MEDIO_CONTACTO {
+        int id_medio_contacto PK
+        int fk_id_contacto FK
+        int fk_id_tipo FK
+        string tx_valor
+    }
+    TIPO_CONTACTO {
+        int id_tipo PK
+        string tx_nombre
+        string tx_descripcion
+        bool st_activo
+    }
+```
 
 | Tabla | Columnas (tipo · reglas) | Llaves e índices |
 |---|---|---|
