@@ -53,8 +53,12 @@ public class ContactMethodsCtrl {
         try {
             contactMethodsService.create(contactId, user.getId(), methodDto.toEntity());
         } catch (IllegalArgumentException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-            return "redirect:/contacts/" + contactId + "/methods/new";
+            // Permanece en el formulario con el mensaje visible y lo capturado intacto.
+            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("activeTypes", contactTypesService.findActive());
+            model.addAttribute("isEdit", false);
+            model.addAttribute(ATTR_ACTIVE_PAGE, PAGE_CONTACTS);
+            return "methods/form";
         }
         redirectAttributes.addFlashAttribute("message", "Medio de contacto agregado correctamente.");
         return "redirect:/contacts/" + contactId;
@@ -91,8 +95,14 @@ public class ContactMethodsCtrl {
         try {
             contactMethodsService.update(methodId, user.getId(), methodDto.toEntity());
         } catch (IllegalArgumentException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-            return "redirect:/contacts/" + contactId;
+            // Permanece en el formulario de edición con el mensaje visible.
+            methodDto.setId(methodId);
+            methodDto.setIdContact(contactId);
+            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("activeTypes", contactTypesService.findActive());
+            model.addAttribute("isEdit", true);
+            model.addAttribute(ATTR_ACTIVE_PAGE, PAGE_CONTACTS);
+            return "methods/form";
         }
         redirectAttributes.addFlashAttribute("message", "Medio de contacto actualizado correctamente.");
         return "redirect:/contacts/" + contactId;

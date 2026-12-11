@@ -15,7 +15,8 @@ public class CurrentUserResolver implements HandlerMethodArgumentResolver {
         return p.hasParameterAnnotation(CurrentUser.class) && User.class.isAssignableFrom(p.getParameterType());
     }
     @Override public Object resolveArgument(@NonNull MethodParameter p, ModelAndViewContainer m, @NonNull NativeWebRequest r, WebDataBinderFactory b) {
-        return r.getNativeRequest(jakarta.servlet.http.HttpServletRequest.class)
-                .getSession(false).getAttribute("usuarioSesion");
+        jakarta.servlet.http.HttpServletRequest req = r.getNativeRequest(jakarta.servlet.http.HttpServletRequest.class);
+        jakarta.servlet.http.HttpSession session = req.getSession(false);
+        return session != null ? session.getAttribute("usuarioSesion") : null;
     }
 }

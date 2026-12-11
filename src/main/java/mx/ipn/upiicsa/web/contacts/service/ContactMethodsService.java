@@ -47,6 +47,10 @@ public class ContactMethodsService {
         if (!Boolean.TRUE.equals(type.getActive())) {
             throw new IllegalArgumentException("Selecciona un tipo de contacto activo válido");
         }
+        // Validar formato del valor según el tipo (por nombre del catálogo, no por id fijo)
+        validateValueFormat(method.getValue(), type);
+        // Verificar duplicados: mismo contacto + mismo tipo + mismo valor (sin importar mayúsculas)
+        validateNoDuplicate(idContact, method.getIdType(), method.getValue(), null);
         method.setId(null);
         method.setIdContact(idContact);
         method.setValue(method.getValue() != null ? method.getValue().trim() : null);
@@ -63,6 +67,10 @@ public class ContactMethodsService {
         if (!Boolean.TRUE.equals(type.getActive())) {
             throw new IllegalArgumentException("Selecciona un tipo de contacto activo válido");
         }
+        // Validar formato del valor según el tipo (por nombre del catálogo, no por id fijo)
+        validateValueFormat(updated.getValue(), type);
+        // Verificar duplicados (excluyendo el método actual)
+        validateNoDuplicate(existing.getIdContact(), updated.getIdType(), updated.getValue(), existing.getId());
         existing.setIdType(updated.getIdType());
         existing.setValue(updated.getValue() != null ? updated.getValue().trim() : null);
         ContactMethodJpa saved = methodRepository.save(ContactMethodJpa.fromEntity(existing));
@@ -74,5 +82,73 @@ public class ContactMethodsService {
         if (!methodRepository.existsByIdAndContactIdUser(idMethod, idUser)) return false;
         methodRepository.deleteById(idMethod);
         return true;
+    }
+
+    /**
+     * Valida el formato del valor según el NOMBRE del tipo en el catálogo
+     * {@code cag01_tipo_contacto} (correo, teléfono, WhatsApp, dirección, web),
+     * no según un id fijo: así el seed puede reordenarse sin romper la validación.
+     *
+     * @param value valor capturado en el formulario (puede ser null)
+     * @param type  tipo ya validado como existente y activo por el servicio
+     * @throws IllegalArgumentException con mensaje en español si el formato no coincide
+     */
+    private void validateValueFormat(String value,
+                                     mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa type) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("El valor del medio es obligatorio");
+        }
+        String val = value.trim();
+        String typeName = type.getName() == null ? "" : type.getName().toLowerCase();
+        if (typeName.contains("correo")) {
+            if (!val.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+                throw new IllegalArgumentException(
+                        "El correo electrónico tiene un formato inválido. Ejemplo: nombre@dominio.com");
+            }
+        } else if (typeName.contains("whatsapp")) {
+            if (!isValidPhone(val, 8, 15)) {
+                throw new IllegalArgumentException(
+                        "El número de WhatsApp tiene un formato inválido. Ejemplo: +52 55 1234 5678");
+            }
+        } else if (typeName.contains("teléfono") || typeName.contains("telefono") || typeName.contains("fax")) {
+            if (!isValidPhone(val, 7, 15)) {
+                throw new IllegalArgumentException(
+                        "El número de teléfono tiene un formato inválido. Ejemplo: +52 55 1234 5678");
+            }
+        } else if (typeName.contains("dirección") || typeName.contains("direccion")) {
+            if (val.length() < 5) {
+                throw new IllegalArgumentException("La dirección debe tener al menos 5 caracteres");
+            }
+        } else if (typeName.contains("web") || typeName.contains("url") || typeName.contains("sitio")) {
+            if (!(val.startsWith("http://") || val.startsWith("https://")) || !val.contains(".")) {
+                throw new IllegalArgumentException(
+                        "La dirección web tiene un formato inválido. Ejemplo: https://ejemplo.com");
+            }
+        }
+        // Tipos futuros no listados: basta con que el valor no esté vacío.
+    }
+
+    /** Un teléfono es válido si, quitando espacios/guiones/paréntesis, quedan solo dígitos (con + inicial opcional). */
+    private boolean isValidPhone(String val, int minDigits, int maxDigits) {
+        String digits = val.replaceAll("[^0-9]", "");
+        return val.matches("^[+]?[0-9\\s\\-()]+$") && digits.length() >= minDigits && digits.length() <= maxDigits;
+    }
+
+    /**
+     * Evita duplicados exactos dentro del mismo contacto: mismo contacto + mismo tipo +
+     * mismo valor sin importar mayúsculas. El mismo número puede ser Teléfono móvil y
+     * WhatsApp a la vez (como en el seed), pero no dos veces como el mismo tipo.
+     */
+    private void validateNoDuplicate(Integer idContact, Integer idType, String value, Integer idToExclude) {
+        if (idType == null || value == null || value.isBlank()) return;
+        String val = value.trim();
+        boolean exists = idToExclude == null
+                ? methodRepository.existsByIdContactAndIdTypeAndValueIgnoreCase(idContact, idType, val)
+                : methodRepository.existsByIdContactAndIdTypeAndValueIgnoreCaseAndIdNot(idContact, idType, val, idToExclude);
+        if (exists) {
+            throw new IllegalArgumentException(
+                    "Ya tienes registrado este mismo valor para este contacto con este tipo. "
+                    + "Revisa el medio e intenta con otro valor.");
+        }
     }
 }

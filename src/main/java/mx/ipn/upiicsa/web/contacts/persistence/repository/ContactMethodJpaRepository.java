@@ -10,4 +10,6 @@ public interface ContactMethodJpaRepository extends JpaRepository<ContactMethodJ
     List<ContactMethodJpa> findByIdContactOrderByIdAsc(Integer idContact);
     Optional<ContactMethodJpa> findByIdAndContactIdUser(Integer id, Integer idUser);
     boolean existsByIdAndContactIdUser(Integer id, Integer idUser);
+    boolean existsByIdContactAndIdTypeAndValueIgnoreCase(Integer idContact, Integer idType, String value);
+    boolean existsByIdContactAndIdTypeAndValueIgnoreCaseAndIdNot(Integer idContact, Integer idType, String value, Integer id);
 }
