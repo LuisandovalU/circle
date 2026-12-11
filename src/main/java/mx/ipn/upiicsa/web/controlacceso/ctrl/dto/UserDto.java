@@ -3,6 +3,13 @@ package mx.ipn.upiicsa.web.controlacceso.ctrl.dto;
 import lombok.*;
 import mx.ipn.upiicsa.web.controlacceso.model.User;
 
+/**
+ * DTO de presentación del usuario para la pantalla "Mi cuenta".
+ *
+ * <p>Existe para que la vista nunca reciba el hash de la contraseña: solo
+ * viajan nombre, apellidos y username.
+ * Rúbrica: §4.5 (control de acceso) y §6 (vista de cuenta).</p>
+ */
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

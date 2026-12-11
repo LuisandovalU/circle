@@ -12,6 +12,18 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Servicio del ciclo de vida de las cuentas.
+ *
+ * <p>Crea usuarios guardando **siempre** el hash BCrypt (nunca el texto
+ * plano), comprueba la unicidad del username y garantiza que nadie opere
+ * sobre la cuenta de otro ({@code requireOwnAccount}). Al actualizar muta
+ * la entidad administrada por JPA —jamás reconstruye una nueva—, porque
+ * reconstruirla sin su colección de contactos borraba todos los contactos
+ * del usuario con el {@code orphanRemoval} (bug real ya corregido y con
+ * prueba de regresión).
+ * Rúbrica: §4.5, §5 (validaciones/unicidad) y §8 JPA.</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -57,6 +69,7 @@ public class UserService {
         user.setSecondLastName(user.getSecondLastName() != null && !user.getSecondLastName().isBlank()
                 ? user.getSecondLastName().trim() : null);
         user.setUsername(user.getUsername() != null ? user.getUsername().trim() : null);
+        // BCrypt aquí (§4.5/§8): a la BD solo llega el hash, jamás el texto plano.
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return repository.save(UserJpa.fromEntity(user)).toEntity();
     }

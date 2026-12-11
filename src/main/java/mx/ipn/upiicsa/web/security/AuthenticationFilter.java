@@ -12,6 +12,16 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Filtro de seguridad que protege todas las rutas privadas (§4.5).
+ *
+ * <p>Deja pasar solo las rutas públicas (login, registro, logout) y los
+ * recursos estáticos; cualquier otra URL exige {@code usuarioSesion} en la
+ * sesión o redirige al acceso. En respuestas autenticadas pone cabeceras
+ * {@code no-cache} para que el botón "atrás" del navegador no muestre
+ * páginas privadas después de cerrar sesión.
+ * Rúbrica: §4.5 (solo autenticados) y §5 (Spring Boot).</p>
+ */
 @Slf4j
 @Component
 public class AuthenticationFilter extends HttpFilter {

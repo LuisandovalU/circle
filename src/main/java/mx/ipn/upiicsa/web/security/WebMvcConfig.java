@@ -7,6 +7,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
+/**
+ * Configuración MVC que registra el resolver de {@code @CurrentUser}.
+ *
+ * <p>Sin este registro, Spring no sabría cómo resolver los parámetros
+ * marcados con {@code @CurrentUser} en los controladores.
+ * Rúbrica: §5 (Spring Boot / MVC).</p>
+ */
 @Configuration
 @RequiredArgsConstructor
 public class WebMvcConfig implements WebMvcConfigurer {

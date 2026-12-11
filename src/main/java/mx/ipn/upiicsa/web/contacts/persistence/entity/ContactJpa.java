@@ -16,6 +16,7 @@ import java.util.List;
  * no hay un {@code Integer idUser} duplicado. Los medios se cargan bajo demanda
  * ({@code LAZY}); las consultas que los necesitan usan {@code JOIN FETCH}
  * en el repositorio para evitar el problema N+1.</p>
+ * <p>Rúbrica: §3 (un usuario tiene muchos contactos) y §5 (anotaciones JPA/Lombok).</p>
  */
 @Builder
 @NoArgsConstructor

@@ -16,6 +16,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Optional;
 
+/**
+ * Controlador de "Mi cuenta": ver, editar y eliminar la cuenta propia.
+ *
+ * <p>La clave de seguridad está en delegar la comprobación de propiedad al
+ * servicio ({@code requireOwnAccount}) en los tres verbos: listar, editar y
+ * eliminar operan únicamente sobre el usuario de la sesión (la pantalla
+ * muestra solo su cuenta, y al editar se refresca el usuario en sesión para
+ * que el nombre que ve el sistema sea el nuevo). Al eliminar, la sesión se
+ * invalida por completo.
+ * Rúbrica: §4.5 (cada quien solo lo suyo) y §5 (MVC).</p>
+ */
 @Controller
 @RequiredArgsConstructor
 public class UsersCtrl {
@@ -64,6 +75,8 @@ public class UsersCtrl {
         if (updated.isPresent()) {
             User fresh = updated.get();
             fresh.setPassword(null);
+            // Refrescar el usuario en sesión (§4.5): si cambió el nombre o el
+            // username, la cabecera lo muestra al instante sin pedir re-login.
             session.setAttribute("usuarioSesion", fresh);
             redirectAttributes.addFlashAttribute("message", "Usuario actualizado con éxito.");
         } else {

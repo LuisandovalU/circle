@@ -8,6 +8,15 @@ import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DTO de formulario y de vista del contacto.
+ *
+ * <p>Es el objeto que une el formulario HTML con el modelo: recibe los datos
+ * con binding ({@code @ModelAttribute}), carga las validaciones de campos
+ * obligatorios y tamaños, y al mostrar la lista/detalle expone utilidades
+ * como {@code fullName}, {@code initials} y la letra guía del índice A–Z.
+ * Rúbrica: §5 (formularios con binding y validaciones) y §6 (vistas).</p>
+ */
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

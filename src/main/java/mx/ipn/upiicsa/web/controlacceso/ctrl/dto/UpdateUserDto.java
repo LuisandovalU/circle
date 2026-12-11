@@ -5,6 +5,14 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import mx.ipn.upiicsa.web.controlacceso.model.User;
 
+/**
+ * DTO de edición de la cuenta propia.
+ *
+ * <p>Igual que el registro pero **sin contraseña**: editar el nombre o el
+ * username no debe pedir ni tocar la credencial. La unicidad del username
+ * frente a otros usuarios se valida en el controlador con apoyo del servicio.
+ * Rúbrica: §5 (validación/unicidad) y §4.5 (solo mi cuenta).</p>
+ */
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

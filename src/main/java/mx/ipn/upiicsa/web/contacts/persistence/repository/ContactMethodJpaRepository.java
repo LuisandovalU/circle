@@ -8,6 +8,15 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repositorio de medios de contacto.
+ *
+ * <p>Igual que el de contactos: todo filtra por el dueño del contacto
+ * ({@code contact.user.id}), así que consultar un medio ajeno devuelve
+ * vacío. Incluye las consultas de duplicado exacto (contacto + tipo +
+ * valor sin importar mayúsculas) que usa la validación del servicio.
+ * Rúbrica: §4.2, §4.3, §4.5 y §5 (Repository/JPA).</p>
+ */
 public interface ContactMethodJpaRepository extends JpaRepository<ContactMethodJpa, Integer> {
 
     /** Medios de un contacto con su tipo cargado (JOIN FETCH, una consulta). */

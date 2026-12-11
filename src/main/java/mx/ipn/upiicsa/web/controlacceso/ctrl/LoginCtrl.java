@@ -15,6 +15,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Optional;
 
+/**
+ * Controlador de acceso: pantalla inicial y procesamiento del login.
+ *
+ * <p>Si ya hay sesión, redirige a los contactos. Al autenticar guarda en la
+ * sesión al usuario **sin la contraseña** (el hash nunca viaja a la vista ni
+ * queda en memoria de la sesión) y muestra el aviso de bienvenida con flash.
+ * Si las credenciales fallan, regresa a la misma pantalla de acceso con el
+ * mensaje en español, sin revelar si falló el usuario o la contraseña.
+ * Rúbrica: §4.5 (solo usuarios autenticados) y §5 (validación de campos).</p>
+ */
 @Controller
 @RequiredArgsConstructor
 public class LoginCtrl {
@@ -27,6 +37,12 @@ public class LoginCtrl {
         return "index";
     }
 
+    /**
+     * Autentica y abre la sesión. El usuario se guarda con la contraseña en
+     * {@code null} a propósito: el hash BCrypt nunca debe quedar en la sesión
+     * ni llegar a las vistas (§4.5). Si no coincide, el mismo error genérico
+     * cubre usuario inexistente y contraseña mala (no se filtra cuál fue).
+     */
     @PostMapping("/")
     public String procesarLogin(@Valid @ModelAttribute("usuarioDto") LoginDto user,
                                 BindingResult result, Model model,

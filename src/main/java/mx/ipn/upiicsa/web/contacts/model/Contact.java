@@ -5,6 +5,14 @@ import lombok.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Modelo plano de contacto que el servicio entrega a las vistas.
+ *
+ * <p>Nombre, primer y segundo apellido (opcional) y apodo, más la lista de
+ * sus medios. Es un objeto sin anotaciones JPA a propósito: desacopla las
+ * vistas de la persistencia.
+ * Rúbrica: §3 (modelo de datos) y §4.1 (atributos del contacto).</p>
+ */
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

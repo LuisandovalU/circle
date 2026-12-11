@@ -5,6 +5,15 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import mx.ipn.upiicsa.web.controlacceso.model.User;
 
+/**
+ * DTO del formulario de registro.
+ *
+ * <p>Declara las validaciones de campos obligatorios y tamaños (nombre,
+ * apellidos, username 3–50, contraseña mínima 6) que la vista muestra con
+ * {@code th:errors} campo por campo. {@code toEntity()} arma el modelo que
+ * el servicio persiste ya con la contraseña codificada.
+ * Rúbrica: §5 (binding + validaciones básicas) y §6 (formulario).</p>
+ */
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

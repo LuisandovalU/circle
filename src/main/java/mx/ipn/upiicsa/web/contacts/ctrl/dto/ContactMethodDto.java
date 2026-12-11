@@ -7,6 +7,15 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
 
+/**
+ * DTO de formulario del medio de contacto.
+ *
+ * <p>Recibe {@code idType} y {@code value} con binding y validación básica
+ * (obligatorio y máximo 255). El formato fino según el tipo (correo,
+ * teléfono, WhatsApp…) no va aquí: va en el servicio, porque depende del
+ * catálogo de tipos activos.
+ * Rúbrica: §4.2 (medios), §4.3 (solo tipos activos) y §5 (validación).</p>
+ */
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

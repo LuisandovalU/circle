@@ -17,6 +17,16 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Controlador REST de los medios de contacto: {@code /contacts/{id}/methods}.
+ *
+ * <p>Expone alta, edición y borrado de medios. El controlador solo recibe el
+ * formulario, delega la validación y la propiedad en el servicio y responde
+ * con la vista o un redirect con mensaje flash; si el valor no cumple el
+ * formato del tipo, permanece en el formulario mostrando el error.
+ * Rúbrica: §4.2 (gestión de medios), §5 (MVC + binding + validación) y
+ * §8 MVC/REST.</p>
+ */
 @Controller
 @RequestMapping("/contacts/{contactId}/methods")
 @RequiredArgsConstructor

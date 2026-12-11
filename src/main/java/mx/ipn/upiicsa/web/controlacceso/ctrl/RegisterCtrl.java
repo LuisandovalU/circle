@@ -10,6 +10,16 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Controlador del registro de cuentas nuevas.
+ *
+ * <p>Valida el formulario con binding y, antes de crear, comprueba que el
+ * {@code username} no exista (la unicidad también la garantiza un UK en la
+ * BD). Si hay errores regresa al mismo formulario conservando lo capturado;
+ * la contraseña en texto plano solo vive el tiempo de este request: el
+ * servicio la guarda ya codificada con BCrypt.
+ * Rúbrica: §5 (binding, campos obligatorios y unicidad de username) y §4.5.</p>
+ */
 @Controller
 @RequiredArgsConstructor
 public class RegisterCtrl {

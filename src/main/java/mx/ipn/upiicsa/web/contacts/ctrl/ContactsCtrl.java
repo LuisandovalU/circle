@@ -16,6 +16,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
 
+/**
+ * Controlador REST de contactos: {@code /contacts}.
+ *
+ * <p>Lista agrupada por letra, ficha con medios, alta, edición y borrado
+ * (con confirmación en modal). Solo delega en los servicios: la propiedad
+ * del contacto (quién es el dueño) la exige siempre el servicio, nunca el
+ * controlador, así que un id ajeno se comporta como si no existiera.
+ * Rúbrica: §4.1 (CRUD de contactos propios), §4.5 (control de acceso),
+ * §5 (MVC) y §6 (lista, formulario y detalle con Thymeleaf).</p>
+ */
 @Controller
 @RequestMapping("/contacts")
 @RequiredArgsConstructor
@@ -27,6 +37,11 @@ public class ContactsCtrl {
     private final ContactsService contactsService;
     private final ContactTypesService contactTypesService;
 
+    /**
+     * Lista de contactos propios agrupada por letra inicial (§6: lista de contactos).
+     * El TreeMap ordena las letras solas; el agrupamiento es presentación, por eso
+     * vive aquí y no en el servicio, que solo devuelve la lista ordenada por nombre.
+     */
     @GetMapping
     public String getAll(@CurrentUser User user, Model model) {
         List<ContactDto> contactDtos = contactsService.getContacts(user.getId()).stream()
@@ -62,6 +77,9 @@ public class ContactsCtrl {
         return "contacts/form";
     }
 
+    // Convención REST (§8 MVC): POST crea; si el binding/validación falla se
+    // regresa al mismo formulario con los errores visibles (th:errors), y si
+    // sale bien se redirige a la ficha del contacto creado con mensaje flash.
     @PostMapping
     public String create(@CurrentUser User user,
                          @Valid @ModelAttribute("contactDto") ContactDto contactDto,

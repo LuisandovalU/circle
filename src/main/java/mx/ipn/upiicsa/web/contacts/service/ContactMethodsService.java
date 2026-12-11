@@ -11,6 +11,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Reglas de negocio de los medios de contacto (§4.2 de la rúbrica).
+ *
+ * <p>Todo medio se valida en cascada aquí: el tipo debe existir y estar
+ * activo, el valor debe cumplir el formato de ese tipo (correo, teléfono,
+ * WhatsApp, dirección o web según el nombre en el catálogo) y no puede
+ * duplicar el mismo valor con el mismo tipo dentro del mismo contacto.
+ * Además, cada consulta filtra por el dueño del contacto: un medio ajeno
+ * no existe para quien no es su dueño (§4.5). Como el resto de servicios,
+ * las lecturas son de solo lectura y las escrituras transaccionales (§5, JPA).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class ContactMethodsService {

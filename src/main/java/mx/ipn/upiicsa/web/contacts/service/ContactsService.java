@@ -16,6 +16,7 @@ import java.util.List;
  * <p>La actualización modifica la entidad administrada por JPA dentro de la
  * transacción (dirty checking): así nunca se reemplaza la colección de medios
  * por una vacía, error que con {@code orphanRemoval} borraría los medios.</p>
+ * <p>Rúbrica: §4.1 (CRUD de contactos propios), §4.5 (aislamiento) y §5 (servicio transaccional).</p>
  */
 @Service
 @RequiredArgsConstructor

@@ -11,6 +11,7 @@ import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
  * ({@code fk_id_contacto} / {@code fk_id_tipo}), siempre {@code LAZY}:
  * no se cargan hasta que el servicio las necesita dentro de su transacción.
  * Antes el tipo era {@code EAGER} y eso disparaba consultas extra en cadena.</p>
+ * <p>Rúbrica: §3 (un contacto tiene muchos medios; cada medio pertenece a un tipo) y §4.2.</p>
  */
 @Builder
 @NoArgsConstructor

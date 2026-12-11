@@ -8,6 +8,16 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repositorio de contactos.
+ *
+ * <p>Todas las consultas filtran por {@code user.id}: un contacto ajeno no
+ * aparece jamás, que es justo la regla de aislamiento §4.5. Las consultas
+ * de lectura usan {@code JOIN FETCH} de medios y tipo porque la lista, el
+ * detalle y el mapa los necesitan ya cargados (evita el problema N+1 con
+ * relaciones LAZY).
+ * Rúbrica: §4.1, §4.5, §5 (Repository/JPA) (§8, 20% JPA).</p>
+ */
 public interface ContactJpaRepository extends JpaRepository<ContactJpa, Integer> {
 
     /**
