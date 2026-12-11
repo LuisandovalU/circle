@@ -1,3 +1,5 @@
+<a id="readme-top"></a>
+
 <div align="center">
 
 <img src="src/main/resources/static/img/logo.png" alt="Circle" width="120" />
@@ -15,7 +17,7 @@ Proyecto final de **Programación Web · 5CM52** — Ingeniería en Informática
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-005F0F?style=for-the-badge&logo=thymeleaf&logoColor=white)](https://www.thymeleaf.org/)
-[![Tests](https://img.shields.io/badge/Tests-24_passing-brightgreen?style=for-the-badge&logo=junit5&logoColor=white)](#pruebas)
+[![Tests](https://img.shields.io/badge/Tests-95_passing-brightgreen?style=for-the-badge&logo=junit5&logoColor=white)](#pruebas)
 [![Azure](https://img.shields.io/badge/Azure_VM-Mexico_Central-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)](#despliegue-en-azure)
 
 [Demo en Azure](http://158.23.21.90) · [Puesta en marcha](#puesta-en-marcha) · [Esquema de BD](#esquema-de-base-de-datos) · [Rúbrica](#funcionalidades-y-rubrica)
@@ -97,10 +99,10 @@ Cada criterio de la rúbrica tiene una implementación concreta y, cuando aplica
 
 | Criterio | Qué se implementó | Dónde (evidencia) |
 |---|---|---|
-| **Funcionalidad (40%)** | Registro/login con **BCrypt** (hash al registrar, `matches` al entrar); CRUD completo de contactos y de medios; solo tipos de contacto **activos**; **validación del valor según su tipo** (correo, teléfono, WhatsApp, dirección, web) con mensajes en español en el formulario; **sin duplicados** exactos por contacto+tipo (también a nivel BD); `/users` muestra **solo la cuenta propia** y editar/eliminar exige ser el dueño | `LoginService`, `UserService.encode`, `ContactMethodsService.validateValueFormat/validateNoDuplicate`, `UserService.requireOwnAccount`, `database/migracion_etapa1.sql`, índice único en `create.sql` |
+| **Funcionalidad (40%)** | Registro/login con **BCrypt** (hash al registrar, `matches` al entrar); cambiar contraseña (con la actual) y recuperarla por token de un solo uso; CRUD completo de contactos y de medios; solo tipos de contacto **activos**; **validación del valor según su tipo** (correo, teléfono, WhatsApp, dirección, web) con mensajes en español en el formulario; **sin duplicados** exactos por contacto+tipo (también a nivel BD); `/users` muestra **solo la cuenta propia** y editar/eliminar exige ser el dueño | `LoginService`, `UserService.encode`, `ContactMethodsService.validateValueFormat/validateNoDuplicate`, `UserService.requireOwnAccount`, `database/migracion_etapa1.sql`, índice único en `create.sql` |
 | **MVC / REST (20%)** | Controladores delgados (reciben → delegan → vista); lógica de negocio en `*Service`; sin capa Dao redundante ni clases `*Bs`; usuario en sesión vía `@CurrentUser` (sin repetir `session.getAttribute`); rutas REST con `/{id}`; borrado con **modal** Bootstrap + `DELETE` (adiós `/destroy`); errores centralizados con `@ControllerAdvice` (redirect + flash a la sección correcta) | `contacts/ctrl`, `contacts/service`, `security/CurrentUserResolver`, `common/exception/GlobalControllerAdvice` |
 | **JPA (20%)** | Relaciones `@ManyToOne`/`@OneToMany` **dueñas de la FK** (sin `Integer` duplicados), todo `FetchType.LAZY`; `JOIN FETCH` solo en listado y detalle para evitar **N+1**; `@Transactional(readOnly)` en lecturas y `@Transactional` en escrituras; restricciones `nullable/length/unique` coherentes con la BD; índices por FK | `persistence/entity`, `persistence/repository` (queries `findWith…By…`), anotaciones en servicios |
-| **Revisión (20%)** | **24 pruebas** (`mvn test`): servicios, validaciones, duplicados, hash/login, cuenta propia y un **MockMvc de aislamiento** (un usuario no ve contactos de otro); configuración por **variables de entorno** (`DB_URL/DB_USER/DB_PASSWORD`), sin secretos en el repo; este README; `.gitignore` completo | `src/test/java`, secciones [Pruebas](#pruebas) y [Puesta en marcha](#puesta-en-marcha) |
+| **Revisión (20%)** | **95 pruebas** (`mvn test`): servicios, validaciones, duplicados, hash/login, cuenta propia, un **MockMvc de aislamiento** y **@DataJpaTest** contra BD real; más **SonarQube con Quality Gate Passed y 0 issues** (ver [Pruebas](#pruebas)) (un usuario no ve contactos de otro); configuración por **variables de entorno** (`DB_URL/DB_USER/DB_PASSWORD`), sin secretos en el repo; este README; `.gitignore` completo | `src/test/java`, secciones [Pruebas](#pruebas) y [Puesta en marcha](#puesta-en-marcha) |
 | **Extras (+20%)** | Bootstrap 5 por CDN con formularios estilizados (`form-label`, `form-control`, `btn`); **alertas** `alert alert-success/danger alert-dismissible`; navegación responsive a dos niveles —dock flotante en escritorio y barra inferior fija en móvil (cabecera móvil minimalista solo con logo, sin hamburguesa)—; confirmaciones con `modal`; diseño responsive (breakpoints 576/768/992) | `templates/fragments/layout.html`, `static/css/circle-ui.css` |
 
 > Todo el detalle de cada fila es verificable en el código: abre la clase citada y verás exactamente la regla descrita.
@@ -120,11 +122,14 @@ Cada criterio de la rúbrica tiene una implementación concreta y, cuando aplica
 | `GET` | `/contacts/{id}` | Detalle + medios del contacto |
 | `GET` | `/contacts/{id}/edit` · `PUT /contacts/{id}` | Editar contacto |
 | `DELETE` | `/contacts/{id}` | Eliminar contacto (modal de confirmación) |
+| `GET` | `/contacts/{id}/methods/{mid}` | Consultar un medio propio |
 | `GET` | `/contacts/{id}/methods/new` · `POST …/methods` | Agregar medio (solo tipos activos) |
 | `GET` | `/contacts/{id}/methods/{mid}/edit` · `PUT …/methods/{mid}` | Editar medio |
 | `DELETE` | `/contacts/{id}/methods/{mid}` | Eliminar medio |
 | `GET` | `/users` | Mi cuenta (solo la propia) |
 | `PUT` / `DELETE` | `/users/{id}` | Editar / eliminar **mi** cuenta |
+| `GET` / `PUT` | `/users/{id}/password` | Cambiar contraseña (exige la actual) |
+| `GET` / `POST` | `/forgot-password` · `/reset-password` | Recuperar y restablecer contraseña por token |
 
 Los formularios HTML usan `POST` + campo `_method` (`spring.mvc.hiddenmethod.filter.enabled=true`), la forma estándar de expresar `PUT`/`DELETE` desde Thymeleaf.
 
@@ -175,16 +180,20 @@ sequenceDiagram
     C->>C: @Valid campos no vacíos
     C->>+S: login username password
     S->>+R: findByUsernameIgnoreCase
-    R-->>-R: usuario con hash BCrypt
+    R-->>S: usuario con hash BCrypt
+    deactivate R
     S->>+B: matches password hash
-    B-->>-B: true o false
+    B-->>S: true o false
+    deactivate B
     alt matches true
         S-->>C: usuario autenticado
-        C-->>-U: sesión y redirect a /contacts
+        C-->>U: sesión y redirect a /contacts
     else matches false
         S-->>C: Optional.empty
-        C-->>-U: index con error en español
+        C-->>U: index con error en español
     end
+    deactivate S
+    deactivate C
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -198,6 +207,7 @@ erDiagram
     USUARIO ||--o{ CONTACTO : "tiene"
     CONTACTO ||--o{ MEDIO_CONTACTO : "tiene"
     TIPO_CONTACTO ||--o{ MEDIO_CONTACTO : "clasifica"
+    USUARIO ||--o{ TOKEN_RECUPERACION : "recupera"
     USUARIO {
         int id_usuario PK
         string tx_nombre
@@ -226,6 +236,14 @@ erDiagram
         string tx_descripcion
         bool st_activo
     }
+    TOKEN_RECUPERACION {
+        int id_token PK
+        int fk_id_usuario FK
+        string tx_token_hash UK "SHA-256"
+        timestamp ts_creado
+        timestamp ts_expira
+        timestamp ts_usado "null = sin usar"
+    }
 ```
 
 | Tabla | Columnas (tipo · reglas) | Llaves e índices |
@@ -234,6 +252,7 @@ erDiagram
 | `tag02_contacto` | `id_contacto` serial PK · `fk_id_usuario` int NN · `tx_nombre`/`tx_primer_apellido` varchar(100) NN · `tx_segundo_apellido` varchar(100) · `tx_apodo` varchar(20) NN | PK; FK → `tag01_usuario` `ON DELETE CASCADE`; `idx_tag02_fk_id_usuario` |
 | `tag03_medio_contacto` | `id_medio_contacto` serial PK · `fk_id_contacto` int NN · `fk_id_tipo` int NN · `tx_valor` varchar(255) NN | PK; FK → `tag02_contacto` CASCADE; FK → `cag01_tipo_contacto` (sin cascade); `idx_tag03_fk_id_contacto`, `idx_tag03_fk_id_tipo`; **único** `(fk_id_contacto, fk_id_tipo, lower(tx_valor))` |
 | `cag01_tipo_contacto` | `id_tipo` serial PK · `tx_nombre` varchar(100) NN · `tx_descripcion` varchar(255) NN · `st_activo` bool NN | PK; catálogo: 5 tipos activos + Fax inactivo en seed |
+| `tag04_token_recuperacion` | `id_token` serial PK · `fk_id_usuario` int NN · `tx_token_hash` varchar(128) NN **UK** (SHA-256) · `ts_creado`/`ts_expira` timestamp NN · `ts_usado` timestamp | PK; FK → `tag01_usuario` CASCADE; índice por usuario. Vigencia 30 min, un solo uso |
 
 Scripts en `database/`:
 
@@ -244,6 +263,7 @@ Scripts en `database/`:
 | `seed.sql` | Catálogo, 2 usuarios con hashes BCrypt, **128 contactos** (123 de `hermes` + 5 de `usuario2`) y **414 medios** |
 | `migracion_etapa1.sql` | Bases anteriores: convierte contraseñas en texto plano a BCrypt (`pgcrypto`). Idempotente |
 | `migracion_etapa4.sql` | Bases anteriores: índices + índice único de duplicados. Idempotente |
+| `migracion_etapa5.sql` | Bases anteriores: tabla de tokens de recuperación. Idempotente |
 | `restaurar_hermes_ejemplo.sql` | Repone solo el ejemplo de `hermes` si faltara (ids 1–123 / 1–395) en una BD ya creada |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -252,17 +272,18 @@ Scripts en `database/`:
 
 | Tecnología | Versión | Para qué |
 |---|---|---|
-| Java | 21 | Lenguaje y runtime |
-| Spring Boot | 3.2.5 | MVC, JPA, validación, Thymeleaf |
-| Spring Data JPA / Hibernate | (Boot 3.2.5) | Persistencia; `ddl-auto=none`, `open-in-view=false` |
-| Spring Security Crypto | 6.2.4 (Boot) | Solo `BCryptPasswordEncoder` (sin el framework completo de seguridad) |
-| PostgreSQL | 16 | Base de datos |
-| Thymeleaf | 3.1 | Vistas server-side |
-| Bootstrap | 5.3.3 (CDN) | UI: navbar, alertas, modales, formularios, grid responsive |
-| Lombok | 1.18.36 | Constructores, builders, getters/setters |
-| MapLibre GL + OpenStreetMap | 4.7.1 (CDN) | Mapa interactivo sin API keys |
-| Maven | 3.9+ | Build (`target/circle-agenda.jar`) |
-| JUnit 5 + Mockito + MockMvc | (Boot test) | 24 pruebas |
+| <img src="https://cdn.simpleicons.org/openjdk" height="22" alt="Java" /> **Java** | 21 | Lenguaje y runtime |
+| <img src="https://cdn.simpleicons.org/springboot" height="22" alt="Spring Boot" /> **Spring Boot** | 3.2.5 | MVC, JPA, validación, Thymeleaf |
+| <img src="https://cdn.simpleicons.org/hibernate" height="22" alt="Hibernate" /> **Spring Data JPA / Hibernate** | (Boot 3.2.5) | Persistencia; `ddl-auto=none`, `open-in-view=false` |
+| <img src="https://cdn.simpleicons.org/springsecurity" height="22" alt="Spring Security" /> **Spring Security Crypto** | 6.2.4 (Boot) | Solo `BCryptPasswordEncoder` (sin el framework completo de seguridad) |
+| <img src="https://cdn.simpleicons.org/postgresql" height="22" alt="PostgreSQL" /> **PostgreSQL** | 16 | Base de datos |
+| <img src="https://cdn.simpleicons.org/thymeleaf" height="22" alt="Thymeleaf" /> **Thymeleaf** | 3.1 | Vistas server-side |
+| <img src="https://cdn.simpleicons.org/bootstrap" height="22" alt="Bootstrap" /> **Bootstrap** | 5.3.3 (CDN) | UI: dock/barra de navegación, alertas, modales, formularios, grid responsive |
+| **Lombok** | 1.18.36 | Constructores, builders, getters/setters |
+| <img src="https://cdn.simpleicons.org/maplibre" height="22" alt="MapLibre" /> <img src="https://cdn.simpleicons.org/openstreetmap" height="22" alt="OpenStreetMap" /> **MapLibre GL + OpenStreetMap** | 4.7.1 (CDN) | Mapa interactivo sin API keys |
+| <img src="https://cdn.simpleicons.org/apachemaven" height="22" alt="Maven" /> **Maven** | 3.9+ | Build (`target/circle-agenda.jar`) |
+| <img src="https://cdn.simpleicons.org/junit5" height="22" alt="JUnit 5" /> **JUnit 5 + Mockito + MockMvc + DataJpaTest** | (Boot test) | **95 pruebas** (H2 en memoria solo para pruebas) |
+| **SonarQube** (Community, Docker local) | 26.x | Quality Gate **Passed**: 0 bugs, 0 vulnerabilidades, 0 smells, cobertura 77.9% |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -326,7 +347,7 @@ psql -d agenda-web -f database/migracion_etapa4.sql   # índices + unicidad
 mvn test
 ```
 
-Salida esperada: **`Tests run: 24, Failures: 0, Errors: 0` — BUILD SUCCESS**.
+Salida esperada: **`Tests run: 94, Failures: 0, Errors: 0` — BUILD SUCCESS**.
 
 | Clase | Qué demuestra |
 |---|---|
@@ -334,7 +355,24 @@ Salida esperada: **`Tests run: 24, Failures: 0, Errors: 0` — BUILD SUCCESS**.
 | `ContactMethodsServiceTest` (10) | Correo/teléfono válidos e inválidos por tipo, tipo inactivo rechazado, duplicado mismo tipo rechazado, mismo valor con otro tipo permitido, editarse a sí mismo no cuenta como duplicado, medio ajeno bloqueado |
 | `LoginServiceTest` (4) | El hash BCrypt ≠ texto plano; login correcto / incorrecto / usuario inexistente |
 | `UserServiceTest` (3) | Solo cuenta propia; **regresión**: editar el nombre no toca la colección de contactos |
-| `ContactsCtrlMockMvcTest` (2) | Aislamiento **4.5** a nivel web: con sesión de `usuario2`, ver un contacto de `hermes` redirige con error; ver el propio responde 200 |
+| `ContactsCtrlMockMvcTest` (11) | Aislamiento **4.5** a nivel web + flujo REST completo: lista A–Z, mapa, alta/edición/borrado con validación |
+| `ContactMethodsCtrlMockMvcTest` (10) | Consultar un medio propio, alta/edición/borrado y error de negocio visible en el formulario |
+| `LoginCtrlMockMvcTest` (4) | Anónimo ve el acceso; con sesión redirige; login válido rota la sesión; credenciales malas con error genérico |
+| `RegisterCtrlMockMvcTest` (4) | Alta válida, username duplicado y campos obligatorios con errores en campo |
+| `UsersCtrlMockMvcTest` (9) | Solo mi cuenta, cuenta ajena denegada, cambiar contraseña (confirmación y delegación) |
+| `PasswordRecoveryCtrlMockMvcTest` (7) | Pedir enlace (genérico sin enumerar), canjear token, token inválido y confirmación |
+| `PasswordResetServiceTest` (5) | Token hasheado con caducidad, un solo uso, expirado/inexistente rechazado |
+| `CsrfFilterTest` (5) + `AuthenticationFilterTest` (3) | Sin token mutante → 403; rutas públicas/privadas y cabeceras sin caché (§4.5) |
+| `ContactJpaRepositoryDataTest` (5) | **@DataJpaTest contra BD real (H2)**: aislamiento por consulta, JOIN FETCH, duplicados sin importar mayúsculas y cascada al borrar |
+| `NameFormatterTest` (5) + `ContactTypesServiceTest` (2) | Una sola implementación de nombre/iniciales; catálogo solo activos |
+
+### Calidad con SonarQube
+
+Análisis ejecutado localmente (SonarQube Community en Docker, escáner oficial, reporte JaCoCo incluido vía el plugin en el `pom.xml`): **Quality Gate Passed**, **0 bugs, 0 vulnerabilidades y 0 code smells**, duplicación 1.1% y cobertura **78.0%** (85.0% en código nuevo).
+
+<div align="center">
+<img src="docs/images/sonar-quality-gate.png" alt="SonarQube Summary: Quality Gate Passed, Security Reliability Maintainability sin issues abiertos, cobertura 78 por ciento y duplicaciones 1.1 por ciento" width="900" />
+</div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -348,6 +386,8 @@ Salida esperada: **`Tests run: 24, Failures: 0, Errors: 0` — BUILD SUCCESS**.
 - **JPA sin sorpresas.** Relaciones dueñas de la FK (fuera los `Integer` duplicados), todo `LAZY`, y `JOIN FETCH` únicamente donde la vista necesita la colección (listado/detalle/mapa): con `open-in-view=false` el mapeo ocurre dentro de la transacción del servicio y no hay N+1 ni `LazyInitializationException`.
 - **Modelo plano + DTO solo para formularios.** `model/` desacopla las vistas de JPA; los `ctrl/dto/` existen solo para recibir formularios validados (`@Valid` + `BindingResult` + `th:errors`).
 - **Cookie de sesión.** `http-only` + `same-site=lax`, configuradas en `application.properties`.
+- **CSRF y rotación de sesión.** Todo formulario POST/PUT/DELETE lleva token `_csrf` (sincronizado en sesión, comparado en tiempo constante por `CsrfFilter`) y al hacer login la sesión se rota (se invalida la anónima y se abre una nueva): el flujo visible no cambia, pero un sitio tercero ya no puede actuar por el usuario ni fijar su sesión.
+- **Recuperación con token hasheado.** El enlace guarda solo el SHA-256 del token, dura 30 minutos y sirve una vez; en el aula se muestra en pantalla porque no hay servidor de correo (en producción se enviaría por correo y no se mostraría).
 - **Lección aprendida (bug real encontrado en producción).** Editar el nombre de un usuario borró todos sus contactos: la capa vieja reconstruía la entidad desde el modelo **sin** su colección y, al hacer `merge` con `orphanRemoval`, JPA borraba los “huérfanos” en cascada. Hoy se muta la entidad **administrada** (usuario y contacto), hay prueba de regresión y el ejemplo de `hermes` quedó restaurado en Azure con `restaurar_hermes_ejemplo.sql`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -406,7 +446,7 @@ circle/
 - [x] Validaciones por tipo y control de duplicados (servicio + BD)
 - [x] REST por id, DELETE con modal, `@ControllerAdvice`
 - [x] JPA: relaciones dueñas, `LAZY` + `JOIN FETCH`, sin N+1
-- [x] 24 pruebas (servicio, login, cuenta propia, MockMvc 4.5)
+- [x] 95 pruebas (servicio, MockMvc completo, @DataJpaTest) + SonarQube Quality Gate Passed (0 issues)
 - [x] Despliegue en Azure (VM + systemd + nginx)
 
 ---
