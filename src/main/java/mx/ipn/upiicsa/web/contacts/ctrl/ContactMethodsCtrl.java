@@ -111,7 +111,7 @@ public class ContactMethodsCtrl {
     @DeleteMapping("/{methodId}")
     public String delete(@CurrentUser User user, @PathVariable Integer contactId,
                          @PathVariable Integer methodId, RedirectAttributes redirectAttributes) {
-        boolean deleted = contactMethodsService.delete(methodId, user.getId());
+        boolean deleted = contactMethodsService.delete(methodId, contactId, user.getId());
         redirectAttributes.addFlashAttribute(deleted ? "message" : "errorMessage",
                 deleted ? "Medio de contacto eliminado." : "No se pudo eliminar el medio.");
         return "redirect:/contacts/" + contactId;

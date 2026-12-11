@@ -1,6 +1,7 @@
 package mx.ipn.upiicsa.web.controlacceso.service;
 
 import lombok.RequiredArgsConstructor;
+import mx.ipn.upiicsa.web.common.exception.AccessDeniedException;
 import mx.ipn.upiicsa.web.controlacceso.model.User;
 import mx.ipn.upiicsa.web.controlacceso.persistence.entity.UserJpa;
 import mx.ipn.upiicsa.web.controlacceso.persistence.repository.UserJpaRepository;
@@ -26,6 +27,17 @@ public class UserService {
     @Transactional(readOnly = true)
     public Optional<User> findById(Integer idUsuario) {
         return repository.findById(idUsuario).map(UserJpa::toEntity);
+    }
+
+    /**
+     * Garantiza que el usuario en sesión solo pueda ver/editar/eliminar su propia cuenta.
+     * La lógica vive en el servicio; el controlador solo delega.
+     */
+    public void requireOwnAccount(User currentUser, Integer idUsuario) {
+        if (currentUser == null || currentUser.getId() == null
+                || !currentUser.getId().equals(idUsuario)) {
+            throw new AccessDeniedException("Solo puedes modificar o eliminar tu propia cuenta.");
+        }
     }
 
     @Transactional(readOnly = true)

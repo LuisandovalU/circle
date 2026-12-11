@@ -77,9 +77,14 @@ public class ContactMethodsService {
         return saved.toEntity();
     }
 
+    /**
+     * Elimina un medio solo si pertenece al contacto indicado en la URL y ese
+     * contacto es del usuario en sesión (doble verificación: propiedad y pertenencia).
+     */
     @Transactional
-    public boolean delete(Integer idMethod, Integer idUser) {
-        if (!methodRepository.existsByIdAndContactIdUser(idMethod, idUser)) return false;
+    public boolean delete(Integer idMethod, Integer idContact, Integer idUser) {
+        var existing = methodRepository.findByIdAndContactIdUser(idMethod, idUser);
+        if (existing.isEmpty() || !existing.get().getIdContact().equals(idContact)) return false;
         methodRepository.deleteById(idMethod);
         return true;
     }

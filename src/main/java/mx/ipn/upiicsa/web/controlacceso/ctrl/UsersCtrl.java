@@ -3,7 +3,6 @@ package mx.ipn.upiicsa.web.controlacceso.ctrl;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import mx.ipn.upiicsa.web.common.exception.AccessDeniedException;
 import mx.ipn.upiicsa.web.controlacceso.ctrl.dto.UpdateUserDto;
 import mx.ipn.upiicsa.web.controlacceso.ctrl.dto.UserDto;
 import mx.ipn.upiicsa.web.controlacceso.model.User;
@@ -20,15 +19,6 @@ import java.util.Optional;
 @Controller
 @RequiredArgsConstructor
 public class UsersCtrl {
-    private static final String MSG_OWN_ONLY = "Solo puedes modificar o eliminar tu propia cuenta.";
-
-    private static void requireOwnAccount(User currentUser, Integer idUsuario) {
-        if (currentUser == null || currentUser.getId() == null
-                || !currentUser.getId().equals(idUsuario)) {
-            throw new AccessDeniedException(MSG_OWN_ONLY);
-        }
-    }
-
     private final UserService userService;
 
     @GetMapping("/users")
@@ -44,7 +34,7 @@ public class UsersCtrl {
     @GetMapping("/users/{id}/edit")
     public String edit(@CurrentUser User currentUser, @PathVariable Integer id,
                        Model model) {
-        requireOwnAccount(currentUser, id);
+        userService.requireOwnAccount(currentUser, id);
         User user = userService.findById(id)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Usuario no encontrado."));
         model.addAttribute("id", user.getId());
@@ -58,7 +48,7 @@ public class UsersCtrl {
                          @Valid @ModelAttribute("userDto") UpdateUserDto updateUserDto,
                          BindingResult result, Model model,
                          RedirectAttributes redirectAttributes, HttpSession session) {
-        requireOwnAccount(currentUser, id);
+        userService.requireOwnAccount(currentUser, id);
         if (!result.hasFieldErrors("username")
                 && userService.usernameExistsForOtherUser(updateUserDto.getUsername(), id)) {
             result.rejectValue("username", "duplicate", "Este nombre de usuario ya está en uso.");
@@ -85,7 +75,7 @@ public class UsersCtrl {
     @DeleteMapping("/users/{id}")
     public String delete(@CurrentUser User currentUser, @PathVariable Integer id,
                          HttpSession session, RedirectAttributes redirectAttributes) {
-        requireOwnAccount(currentUser, id);
+        userService.requireOwnAccount(currentUser, id);
         userService.delete(id);
         session.invalidate();
         redirectAttributes.addFlashAttribute("messageConfirmacion", "Tu cuenta fue eliminada.");

@@ -127,6 +127,26 @@ class ContactMethodsServiceTest {
     }
 
     @Test
+    void deleteMethodOfAnotherContactIsRejected() {
+        ContactMethodJpa existingJpa = ContactMethodJpa.builder()
+                .id(50).idContact(10).idType(3).value("ana@ejemplo.com").build();
+        when(methodRepository.findByIdAndContactIdUser(50, 7)).thenReturn(Optional.of(existingJpa));
+
+        assertFalse(service.delete(50, 999, 7));
+        verify(methodRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void deleteOwnMethodInCorrectContactSucceeds() {
+        ContactMethodJpa existingJpa = ContactMethodJpa.builder()
+                .id(50).idContact(10).idType(3).value("ana@ejemplo.com").build();
+        when(methodRepository.findByIdAndContactIdUser(50, 7)).thenReturn(Optional.of(existingJpa));
+
+        assertTrue(service.delete(50, 10, 7));
+        verify(methodRepository).deleteById(50);
+    }
+
+    @Test
     void updateOfForeignMethodThrows() {
         when(methodRepository.findByIdAndContactIdUser(50, 99)).thenReturn(Optional.empty());
 
