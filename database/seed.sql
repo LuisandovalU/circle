@@ -15,8 +15,8 @@ INSERT INTO cag01_tipo_contacto (tx_nombre, tx_descripcion, st_activo) VALUES
 
 -- Usuarios de prueba (hermes/prueba123 y usuario2/prueba123)
 INSERT INTO tag01_usuario (tx_nombre, tx_primer_apellido, tx_segundo_apellido, tx_username, tx_password) VALUES
-    ('Hermes Francisco', 'Montes', 'Casiano', 'hermes', 'prueba123'),
-    ('Juan', 'Pérez', 'López', 'usuario2', 'prueba123');
+    ('Hermes Francisco', 'Montes', 'Casiano', 'hermes', '$2a$10$..ziNvFPHujaSFIFTrecHOvttbZjoYDYDD7KzQrofvrB.kHrzNNOC'),
+    ('Juan', 'Pérez', 'López', 'usuario2', '$2a$10$..ziNvFPHujaSFIFTrecHOvttbZjoYDYDD7KzQrofvrB.kHrzNNOC');
 
 -- 123 contactos internacionales para usuario 1 (hermes) + 5 para usuario 2 (usuario2)
 INSERT INTO tag02_contacto (fk_id_usuario, tx_nombre, tx_primer_apellido, tx_segundo_apellido, tx_apodo) VALUES

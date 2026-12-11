@@ -14,10 +14,12 @@ import java.util.Optional;
 public class ContactsBs {
     private final ContacsDao contacsDao;
 
+    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Contact> getContacts(Integer idUser) {
         return contacsDao.findAllByUser(idUser);
     }
 
+    @Transactional(Transactional.TxType.SUPPORTS)
     public Optional<Contact> findByIdAndUser(Integer idContact, Integer idUser) {
         return contacsDao.findByIdAndUser(idContact, idUser);
     }

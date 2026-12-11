@@ -20,18 +20,32 @@ import java.util.Optional;
 @Controller
 @RequiredArgsConstructor
 public class UsersCtrl {
+    private static final String MSG_OWN_ONLY = "Solo puedes modificar o eliminar tu propia cuenta.";
+
+    private static boolean isOwnAccount(HttpSession session, Integer idUsuario) {
+        var sessionUser = (User) session.getAttribute("usuarioSesion");
+        return sessionUser != null && sessionUser.getId().equals(idUsuario);
+    }
+
     private final UserBs userBs;
 
     @GetMapping("/users")
-    public String index(Model model) {
-        var usersDto = userBs.findAll().stream().map(UserDto::fromEntity).toList();
+    public String index(HttpSession session, Model model) {
+        var sessionUser = (User) session.getAttribute("usuarioSesion");
+        var usersDto = (sessionUser == null)
+                ? java.util.List.of()
+                : java.util.List.of(UserDto.fromEntity(sessionUser));
         model.addAttribute("personas", usersDto);
         model.addAttribute("activePage", "users");
         return "users/index";
     }
 
     @GetMapping("/users/{id}/edit")
-    public String edit(@PathVariable("id") Integer idUsuario, Model model, RedirectAttributes redirectAttributes) {
+    public String edit(@PathVariable("id") Integer idUsuario, Model model, HttpSession session, RedirectAttributes redirectAttributes) {
+        if (!isOwnAccount(session, idUsuario)) {
+            redirectAttributes.addFlashAttribute("errorMessage", MSG_OWN_ONLY);
+            return "redirect:/users";
+        }
         Optional<User> resultadoUser = userBs.findById(idUsuario);
         if (resultadoUser.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Usuario no encontrado.");
@@ -50,6 +64,10 @@ public class UsersCtrl {
                          Model model,
                          HttpSession session,
                          RedirectAttributes redirectAttributes) {
+        if (!isOwnAccount(session, idUsuario)) {
+            redirectAttributes.addFlashAttribute("errorMessage", MSG_OWN_ONLY);
+            return "redirect:/users";
+        }
         if (!result.hasFieldErrors("username") &&
                 userBs.usernameExistsForOtherUser(updateUserDto.getUsername(), idUsuario)) {
             result.rejectValue("username", "duplicate", "Este nombre de usuario ya está en uso.");
@@ -77,7 +95,11 @@ public class UsersCtrl {
     }
 
     @GetMapping("/users/{id}/destroy")
-    public String destroy(@PathVariable("id") Integer idUsuario, Model model, RedirectAttributes redirectAttributes) {
+    public String destroy(@PathVariable("id") Integer idUsuario, Model model, HttpSession session, RedirectAttributes redirectAttributes) {
+        if (!isOwnAccount(session, idUsuario)) {
+            redirectAttributes.addFlashAttribute("errorMessage", MSG_OWN_ONLY);
+            return "redirect:/users";
+        }
         Optional<User> resultadoUser = userBs.findById(idUsuario);
         if (resultadoUser.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Usuario no encontrado.");
@@ -93,6 +115,10 @@ public class UsersCtrl {
     public String delete(@PathVariable("id") Integer idUsuario,
                          HttpSession session,
                          RedirectAttributes redirectAttributes) {
+        if (!isOwnAccount(session, idUsuario)) {
+            redirectAttributes.addFlashAttribute("errorMessage", MSG_OWN_ONLY);
+            return "redirect:/users";
+        }
         var sessionUser = (User) session.getAttribute("usuarioSesion");
         userBs.delete(idUsuario);
         if (sessionUser != null && sessionUser.getId().equals(idUsuario)) {
