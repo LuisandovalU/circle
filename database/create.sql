@@ -32,6 +32,18 @@ CREATE TABLE tag02_contacto (
     PRIMARY KEY (id_contacto)
 );
 
+-- Tabla auxiliar de seguridad (recuperación de contraseña): fuera del modelo
+-- de negocio de 4 tablas, guarda solo el hash SHA-256 del token con caducidad.
+CREATE TABLE tag04_token_recuperacion (
+    id_token SERIAL NOT NULL,
+    fk_id_usuario int4 NOT NULL,
+    tx_token_hash varchar(128) NOT NULL UNIQUE,
+    ts_creado timestamp NOT NULL,
+    ts_expira timestamp NOT NULL,
+    ts_usado timestamp,
+    PRIMARY KEY (id_token)
+);
+
 CREATE TABLE tag03_medio_contacto (
     id_medio_contacto SERIAL NOT NULL,
     fk_id_contacto int4 NOT NULL,
@@ -53,6 +65,11 @@ ALTER TABLE tag03_medio_contacto
 ALTER TABLE tag03_medio_contacto
     ADD CONSTRAINT FKtag03_medi581297
     FOREIGN KEY (fk_id_tipo) REFERENCES cag01_tipo_contacto (id_tipo);
+
+ALTER TABLE tag04_token_recuperacion
+    ADD CONSTRAINT FKtag04_toke000001
+    FOREIGN KEY (fk_id_usuario) REFERENCES tag01_usuario (id_usuario)
+    ON DELETE CASCADE;
 
 -- Índices por las consultas frecuentes (listado por usuario y medios por contacto)
 CREATE INDEX idx_tag02_fk_id_usuario ON tag02_contacto (fk_id_usuario);

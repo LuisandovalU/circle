@@ -30,6 +30,8 @@ public class AuthenticationFilter extends HttpFilter {
             "/",
             "/register",
             "/register/new",
+            "/forgot-password",
+            "/reset-password",
             "/logout"
     );
 
