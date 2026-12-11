@@ -3,7 +3,7 @@ package mx.ipn.upiicsa.web.controlacceso.ctrl.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import mx.ipn.upiicsa.web.controlacceso.bs.entity.User;
+import mx.ipn.upiicsa.web.controlacceso.model.User;
 
 @Builder
 @NoArgsConstructor

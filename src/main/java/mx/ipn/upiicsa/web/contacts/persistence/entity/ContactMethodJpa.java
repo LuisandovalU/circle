@@ -2,7 +2,7 @@ package mx.ipn.upiicsa.web.contacts.persistence.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import mx.ipn.upiicsa.web.contacts.bs.entity.ContactMethod;
+import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
 
 @Builder
 @NoArgsConstructor

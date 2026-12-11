@@ -12,7 +12,7 @@
           <span>Contactos</span>
         </a>
         <span class="circle-crumb-sep" aria-hidden="true">/</span>
-        <a th:href="@{/contacts/{ref}(ref=${contact.slug})}" class="circle-crumb-link" th:text="${contact.nickName}">Contacto</a>
+        <a th:href="@{/contacts/{ref}(ref=${contact.id})}" class="circle-crumb-link" th:text="${contact.nickName}">Contacto</a>
         <span class="circle-crumb-sep" aria-hidden="true">/</span>
         <span class="circle-crumb-current" th:text="${isEdit} ? 'Editar medio' : 'Nuevo medio'">Nuevo medio</span>
       </nav>
@@ -25,7 +25,7 @@
           Para <strong class="text-dark" th:text="${contact.fullName}">Contacto</strong>
         </p>
 
-        <form th:action="${isEdit} ? @{/contacts/{ref}/methods/{mid}(ref=${contact.slug}, mid=${methodDto.id})} : @{/contacts/{ref}/methods(ref=${contact.slug})}"
+        <form th:action="${isEdit} ? @{/contacts/{ref}/methods/{mid}(ref=${contact.id}, mid=${methodDto.id})} : @{/contacts/{ref}/methods(ref=${contact.id})}"
               th:object="${methodDto}"
               method="POST"
               th:method="${isEdit} ? 'PUT' : 'POST'"
@@ -51,7 +51,7 @@
           </div>
 
           <div class="d-flex justify-content-end gap-2">
-            <a th:href="@{/contacts/{ref}(ref=${contact.slug})}" class="btn btn-light rounded-pill px-4 fw-semibold">Cancelar</a>
+            <a th:href="@{/contacts/{ref}(ref=${contact.id})}" class="btn btn-light rounded-pill px-4 fw-semibold">Cancelar</a>
             <button type="submit" class="btn btn-dark rounded-pill px-4 fw-semibold"
                     th:text="${isEdit} ? 'Actualizar medio' : 'Guardar medio'">Guardar medio</button>
           </div>

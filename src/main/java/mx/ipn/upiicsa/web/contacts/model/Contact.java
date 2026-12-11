@@ -1,19 +1,24 @@
-package mx.ipn.upiicsa.web.controlacceso.bs.entity;
+package mx.ipn.upiicsa.web.contacts.model;
 
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Setter
 @Getter
-public class User {
+public class Contact {
     private Integer id;
+    private Integer idUser;
     private String name;
     private String lastName;
     private String secondLastName;
-    private String username;
-    private String password;
+    private String nickName;
+    @Builder.Default
+    private List<ContactMethod> methods = new ArrayList<>();
 
     public String getFullName() {
         StringBuilder sb = new StringBuilder();
@@ -33,6 +38,6 @@ public class User {
         String a = (name != null && !name.isBlank()) ? name.trim().substring(0, 1) : "";
         String b = (lastName != null && !lastName.isBlank()) ? lastName.trim().substring(0, 1) : "";
         String res = (a + b).toUpperCase();
-        return res.isEmpty() ? "U" : res;
+        return res.isEmpty() ? "C" : res;
     }
 }

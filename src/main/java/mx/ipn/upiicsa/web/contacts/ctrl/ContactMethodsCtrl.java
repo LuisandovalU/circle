@@ -1,163 +1,109 @@
 package mx.ipn.upiicsa.web.contacts.ctrl;
 
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import mx.ipn.upiicsa.web.contacts.bs.entity.Contact;
-import mx.ipn.upiicsa.web.contacts.bs.entity.ContactMethod;
-import mx.ipn.upiicsa.web.contacts.bs.implementation.ContactMethodsBs;
-import mx.ipn.upiicsa.web.contacts.bs.implementation.ContactTypesBs;
-import mx.ipn.upiicsa.web.contacts.bs.implementation.ContactsBs;
 import mx.ipn.upiicsa.web.contacts.ctrl.dto.ContactDto;
 import mx.ipn.upiicsa.web.contacts.ctrl.dto.ContactMethodDto;
-import mx.ipn.upiicsa.web.controlacceso.bs.entity.User;
+import mx.ipn.upiicsa.web.contacts.model.Contact;
+import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
+import mx.ipn.upiicsa.web.contacts.service.ContactMethodsService;
+import mx.ipn.upiicsa.web.contacts.service.ContactTypesService;
+import mx.ipn.upiicsa.web.contacts.service.ContactsService;
+import mx.ipn.upiicsa.web.controlacceso.model.User;
+import mx.ipn.upiicsa.web.security.CurrentUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Optional;
-
 @Controller
-@RequestMapping("/contacts/{contactRef}/methods")
+@RequestMapping("/contacts/{contactId}/methods")
 @RequiredArgsConstructor
 public class ContactMethodsCtrl {
     private static final String ATTR_ACTIVE_PAGE = "activePage";
     private static final String PAGE_CONTACTS = "contacts";
-    private static final String REDIRECT_CONTACTS = "redirect:/contacts";
-
-    private final ContactsBs contactsBs;
-    private final ContactTypesBs contactTypesBs;
-    private final ContactMethodsBs contactMethodsBs;
+    private final ContactsService contactsService;
+    private final ContactTypesService contactTypesService;
+    private final ContactMethodsService contactMethodsService;
 
     @GetMapping("/new")
-    public String showNewForm(@PathVariable("contactRef") String contactRef,
-                              HttpSession session,
-                              Model model,
-                              RedirectAttributes redirectAttributes) {
-        var user = (User) session.getAttribute("usuarioSesion");
-        Optional<Contact> contactOpt = ContactSlugCodec.resolveId(contactRef)
-                .flatMap(id -> contactsBs.findByIdAndUser(id, user.getId()));
-        if (contactOpt.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Acceso denegado: el contacto no pertenece a tu cuenta.");
-            return REDIRECT_CONTACTS;
-        }
-        ContactDto contactDto = ContactDto.fromEntity(contactOpt.get());
-        model.addAttribute("contact", contactDto);
-        model.addAttribute("methodDto", ContactMethodDto.builder().idContact(contactDto.getId()).build());
-        model.addAttribute("activeTypes", contactTypesBs.findActive());
+    public String showNewForm(@CurrentUser User user, @PathVariable Integer contactId, Model model) {
+        Contact contact = contactsService.requireByIdAndUser(contactId, user.getId());
+        model.addAttribute("contact", ContactDto.fromEntity(contact));
+        model.addAttribute("methodDto", ContactMethodDto.builder().idContact(contactId).build());
+        model.addAttribute("activeTypes", contactTypesService.findActive());
         model.addAttribute("isEdit", false);
         model.addAttribute(ATTR_ACTIVE_PAGE, PAGE_CONTACTS);
         return "methods/form";
     }
 
     @PostMapping
-    public String create(@PathVariable("contactRef") String contactRef,
+    public String create(@CurrentUser User user, @PathVariable Integer contactId,
                          @Valid @ModelAttribute("methodDto") ContactMethodDto methodDto,
-                         BindingResult result,
-                         HttpSession session,
-                         Model model,
-                         RedirectAttributes redirectAttributes) {
-        var user = (User) session.getAttribute("usuarioSesion");
-        Optional<Contact> contactOpt = ContactSlugCodec.resolveId(contactRef)
-                .flatMap(id -> contactsBs.findByIdAndUser(id, user.getId()));
-        if (contactOpt.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Acceso denegado.");
-            return REDIRECT_CONTACTS;
-        }
-        ContactDto contactDto = ContactDto.fromEntity(contactOpt.get());
+                         BindingResult result, Model model, RedirectAttributes redirectAttributes) {
+        Contact contact = contactsService.requireByIdAndUser(contactId, user.getId());
         if (result.hasErrors()) {
-            model.addAttribute("contact", contactDto);
-            model.addAttribute("activeTypes", contactTypesBs.findActive());
+            model.addAttribute("contact", ContactDto.fromEntity(contact));
+            model.addAttribute("activeTypes", contactTypesService.findActive());
             model.addAttribute("isEdit", false);
             model.addAttribute(ATTR_ACTIVE_PAGE, PAGE_CONTACTS);
             return "methods/form";
         }
-        var created = contactMethodsBs.create(contactDto.getId(), user.getId(), methodDto.toEntity());
-        if (created.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Selecciona un tipo de contacto activo válido.");
-            return "redirect:/contacts/" + contactDto.getSlug() + "/methods/new";
+        try {
+            contactMethodsService.create(contactId, user.getId(), methodDto.toEntity());
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/contacts/" + contactId + "/methods/new";
         }
         redirectAttributes.addFlashAttribute("message", "Medio de contacto agregado correctamente.");
-        return "redirect:/contacts/" + contactDto.getSlug();
+        return "redirect:/contacts/" + contactId;
     }
 
     @GetMapping("/{methodId}/edit")
-    public String showEditForm(@PathVariable("contactRef") String contactRef,
-                               @PathVariable("methodId") Integer methodId,
-                               HttpSession session,
-                               Model model,
-                               RedirectAttributes redirectAttributes) {
-        var user = (User) session.getAttribute("usuarioSesion");
-        Optional<Contact> contactOpt = ContactSlugCodec.resolveId(contactRef)
-                .flatMap(id -> contactsBs.findByIdAndUser(id, user.getId()));
-        Optional<ContactMethod> methodOpt = contactMethodsBs.findByIdAndUser(methodId, user.getId());
-        if (contactOpt.isEmpty() || methodOpt.isEmpty()
-                || !methodOpt.get().getIdContact().equals(contactOpt.get().getId())) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Acceso denegado: medio de contacto no encontrado.");
-            return REDIRECT_CONTACTS;
-        }
-        model.addAttribute("contact", ContactDto.fromEntity(contactOpt.get()));
-        model.addAttribute("methodDto", ContactMethodDto.fromEntity(methodOpt.get()));
-        model.addAttribute("activeTypes", contactTypesBs.findActive());
+    public String showEditForm(@CurrentUser User user, @PathVariable Integer contactId,
+                               @PathVariable Integer methodId, Model model) {
+        Contact contact = contactsService.requireByIdAndUser(contactId, user.getId());
+        ContactMethod method = contactMethodsService.requireMethodInContact(methodId, contactId, user.getId());
+        model.addAttribute("contact", ContactDto.fromEntity(contact));
+        model.addAttribute("methodDto", ContactMethodDto.fromEntity(method));
+        model.addAttribute("activeTypes", contactTypesService.findActive());
         model.addAttribute("isEdit", true);
         model.addAttribute(ATTR_ACTIVE_PAGE, PAGE_CONTACTS);
         return "methods/form";
     }
 
     @PutMapping("/{methodId}")
-    public String update(@PathVariable("contactRef") String contactRef,
-                         @PathVariable("methodId") Integer methodId,
+    public String update(@CurrentUser User user, @PathVariable Integer contactId,
+                         @PathVariable Integer methodId,
                          @Valid @ModelAttribute("methodDto") ContactMethodDto methodDto,
-                         BindingResult result,
-                         HttpSession session,
-                         Model model,
-                         RedirectAttributes redirectAttributes) {
-        var user = (User) session.getAttribute("usuarioSesion");
-        Optional<Contact> contactOpt = ContactSlugCodec.resolveId(contactRef)
-                .flatMap(id -> contactsBs.findByIdAndUser(id, user.getId()));
-        if (contactOpt.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Acceso denegado.");
-            return REDIRECT_CONTACTS;
-        }
-        ContactDto contactDto = ContactDto.fromEntity(contactOpt.get());
+                         BindingResult result, Model model, RedirectAttributes redirectAttributes) {
+        Contact contact = contactsService.requireByIdAndUser(contactId, user.getId());
         if (result.hasErrors()) {
             methodDto.setId(methodId);
-            methodDto.setIdContact(contactDto.getId());
-            model.addAttribute("contact", contactDto);
-            model.addAttribute("activeTypes", contactTypesBs.findActive());
+            methodDto.setIdContact(contactId);
+            model.addAttribute("contact", ContactDto.fromEntity(contact));
+            model.addAttribute("activeTypes", contactTypesService.findActive());
             model.addAttribute("isEdit", true);
             model.addAttribute(ATTR_ACTIVE_PAGE, PAGE_CONTACTS);
             return "methods/form";
         }
-        var updated = contactMethodsBs.update(methodId, user.getId(), methodDto.toEntity());
-        if (updated.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "No fue posible actualizar el medio de contacto.");
-            return "redirect:/contacts/" + contactDto.getSlug();
+        try {
+            contactMethodsService.update(methodId, user.getId(), methodDto.toEntity());
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/contacts/" + contactId;
         }
         redirectAttributes.addFlashAttribute("message", "Medio de contacto actualizado correctamente.");
-        return "redirect:/contacts/" + contactDto.getSlug();
+        return "redirect:/contacts/" + contactId;
     }
 
     @DeleteMapping("/{methodId}")
-    public String delete(@PathVariable("contactRef") String contactRef,
-                         @PathVariable("methodId") Integer methodId,
-                         HttpSession session,
-                         RedirectAttributes redirectAttributes) {
-        var user = (User) session.getAttribute("usuarioSesion");
-        Optional<Contact> contactOpt = ContactSlugCodec.resolveId(contactRef)
-                .flatMap(id -> contactsBs.findByIdAndUser(id, user.getId()));
-        boolean deleted = contactMethodsBs.delete(methodId, user.getId());
-        if (deleted) {
-            redirectAttributes.addFlashAttribute("message", "Medio de contacto eliminado.");
-        } else {
-            redirectAttributes.addFlashAttribute("errorMessage", "Acceso denegado.");
-        }
-        if (contactOpt.isPresent()) {
-            ContactDto dto = ContactDto.fromEntity(contactOpt.get());
-            return "redirect:/contacts/" + dto.getSlug();
-        }
-        return REDIRECT_CONTACTS;
+    public String delete(@CurrentUser User user, @PathVariable Integer contactId,
+                         @PathVariable Integer methodId, RedirectAttributes redirectAttributes) {
+        boolean deleted = contactMethodsService.delete(methodId, user.getId());
+        redirectAttributes.addFlashAttribute(deleted ? "message" : "errorMessage",
+                deleted ? "Medio de contacto eliminado." : "No se pudo eliminar el medio.");
+        return "redirect:/contacts/" + contactId;
     }
 }

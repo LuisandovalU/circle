@@ -2,8 +2,8 @@ package mx.ipn.upiicsa.web.contacts.persistence.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import mx.ipn.upiicsa.web.contacts.bs.entity.Contact;
-import mx.ipn.upiicsa.web.contacts.bs.entity.ContactMethod;
+import mx.ipn.upiicsa.web.contacts.model.Contact;
+import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
 import mx.ipn.upiicsa.web.controlacceso.persistence.entity.UserJpa;
 
 import java.util.ArrayList;

@@ -1,7 +1,7 @@
 package mx.ipn.upiicsa.web.controlacceso.ctrl.dto;
 
 import lombok.*;
-import mx.ipn.upiicsa.web.controlacceso.bs.entity.User;
+import mx.ipn.upiicsa.web.controlacceso.model.User;
 
 @Builder
 @NoArgsConstructor

@@ -59,9 +59,11 @@
             </li>
             <li><hr class="dropdown-divider my-1" /></li>
             <li>
-              <a class="dropdown-item text-danger" th:href="@{/users/{id}/destroy(id=${persona.id})}">
+              <button class="dropdown-item text-danger" type="button"
+                      data-bs-toggle="modal" data-bs-target="#deleteUserModal"
+                      th:attr="data-user-id=${persona.id}, data-user-name=${persona.fullName}">
                 <span>Eliminar</span>
-              </a>
+              </button>
             </li>
           </ul>
         </div>
@@ -71,5 +73,44 @@
 
   <footer th:replace="~{fragments/layout :: footer}"></footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Modal de confirmación de eliminación de cuenta (envía DELETE) -->
+  <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="deleteUserForm" method="POST" th:method="DELETE">
+          <input type="hidden" name="_method" value="DELETE"/>
+          <div class="modal-header">
+            <h5 class="modal-title">Eliminar cuenta</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            ¿Confirmas eliminar <strong id="deleteUserName">usuario</strong> y todos sus
+            contactos asociados? Esta acción no se puede deshacer.
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const modal = document.getElementById('deleteUserModal');
+      const form = document.getElementById('deleteUserForm');
+      const nameEl = document.getElementById('deleteUserName');
+      if (!modal || !form || !nameEl) return;
+      modal.addEventListener('show.bs.modal', (ev) => {
+        const btn = ev.relatedTarget;
+        if (!btn) return;
+        const id = btn.getAttribute('data-user-id');
+        const name = btn.getAttribute('data-user-name');
+        form.action = '/users/' + id;
+        nameEl.textContent = name;
+      });
+    })();
+  </script>
 </body>
 </html>

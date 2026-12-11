@@ -117,7 +117,7 @@
                         data-search-nick=${contact.nickName},
                         data-search-media=${#strings.listJoin(contact.methods.![value], ' ')},
                         data-type-ids=${#strings.listJoin(contact.methods.![idType], ',')}">
-            <a th:href="@{/contacts/{ref}(ref=${contact.slug})}" class="directory-row-link">
+            <a th:href="@{/contacts/{ref}(ref=${contact.id})}" class="directory-row-link">
               <span class="contact-avatar"
                     th:classappend="${' avatar-tone-' + (contact.id % 6)}"
                     th:attr="data-avatar-contact-id=${contact.id}, data-avatar-name=${contact.fullName}"
@@ -149,29 +149,30 @@
               </button>
               <ul class="dropdown-menu dropdown-menu-end dropdown-menu-crud">
                 <li>
-                  <a class="dropdown-item" th:href="@{/contacts/{ref}(ref=${contact.slug})}">
+                  <a class="dropdown-item" th:href="@{/contacts/{ref}(ref=${contact.id})}">
                     <svg class="doodle-icon doodle-icon-sm icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 12.2c2.1-3.7 5.5-5.8 9.7-5.7 4.1.1 7.4 2.1 9.5 5.6-2.1 3.6-5.5 5.7-9.6 5.6-4.1-.1-7.4-2-9.6-5.5Z"/><path class="eye-pupil" d="M12.1 14.8c1.5 0 2.7-1.2 2.6-2.8-.1-1.5-1.3-2.6-2.8-2.5-1.5.1-2.6 1.3-2.5 2.8.1 1.4 1.2 2.5 2.7 2.5Z"/></svg>
                     <span>Ver detalle</span>
                   </a>
                 </li>
                 <li>
-                  <a class="dropdown-item" th:href="@{/contacts/{ref}/edit(ref=${contact.slug})}">
+                  <a class="dropdown-item" th:href="@{/contacts/{ref}/edit(ref=${contact.id})}">
                     <svg class="doodle-icon doodle-icon-sm icon-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="pencil-body"><path d="M15.8 4.4c1.1-1.1 2.7-1.1 3.7 0 1 1 1 2.6-.1 3.7L9.1 18.4c-.5.5-1.1.8-1.8.9l-3.4.7.8-3.4c.1-.7.5-1.3 1-1.8L15.8 4.4Z"/></g></svg>
                     <span>Editar</span>
                   </a>
                 </li>
                 <li>
-                  <a class="dropdown-item" th:href="@{/contacts/{ref}/methods/new(ref=${contact.slug})}">
+                  <a class="dropdown-item" th:href="@{/contacts/{ref}/methods/new(ref=${contact.id})}">
                     <svg class="doodle-icon doodle-icon-sm icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.1 4.6c-.2 4.9-.1 9.9 0 14.8"/><path d="M4.6 12.1c4.9-.2 9.9-.1 14.8 0"/></svg>
                     <span>Agregar medio</span>
                   </a>
                 </li>
                 <li><hr class="dropdown-divider my-1" /></li>
                 <li>
-                  <a class="dropdown-item text-danger" th:href="@{/contacts/{ref}/destroy(ref=${contact.slug})}">
-                    <svg class="doodle-icon doodle-icon-sm icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="trash-lid"><path d="M3.6 6.8c5.5-.5 11.2-.5 16.8 0"/><path d="M8.8 6.4c.1-1.6.9-2.6 2.4-2.7h1.6c1.5.1 2.3 1.1 2.4 2.7"/></g><path d="M5.6 7.2c.4 4.3.9 8.7 1.3 12.1.2 1.2 1 1.9 2.2 1.9h5.8c1.2 0 2-.7 2.2-1.9.4-3.4.9-7.8 1.3-12.1"/></svg>
+                  <button class="dropdown-item text-danger" type="button"
+                          data-bs-toggle="modal" data-bs-target="#deleteContactModal"
+                          th:attr="data-contact-id=${contact.id}, data-contact-name=${contact.fullName}">
                     <span>Eliminar</span>
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>
@@ -194,5 +195,44 @@
   <script type="text/javascript" th:src="@{/js/circle-glyph-intro.js(v=14)}"></script>
   <script type="text/javascript" th:src="@{/js/circle-onboarding.js(v=14)}"></script>
   <script type="text/javascript" th:src="@{/js/contacts-ui.js(v=14)}"></script>
+
+  <!-- Modal único de confirmación de eliminación de contacto (envía DELETE) -->
+  <div class="modal fade" id="deleteContactModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="deleteContactForm" method="POST" th:method="DELETE">
+          <input type="hidden" name="_method" value="DELETE"/>
+          <div class="modal-header">
+            <h5 class="modal-title">Eliminar contacto</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            ¿Seguro que deseas eliminar <strong id="deleteContactName">Contacto</strong>
+            y todos sus medios asociados? Esta acción no se puede deshacer.
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const modal = document.getElementById('deleteContactModal');
+      const form = document.getElementById('deleteContactForm');
+      const nameEl = document.getElementById('deleteContactName');
+      if (!modal || !form || !nameEl) return;
+      modal.addEventListener('show.bs.modal', (ev) => {
+        const btn = ev.relatedTarget;
+        if (!btn) return;
+        const id = btn.getAttribute('data-contact-id');
+        const name = btn.getAttribute('data-contact-name');
+        form.action = '/contacts/' + id;
+        nameEl.textContent = name;
+      });
+    })();
+  </script>
 </body>
 </html>

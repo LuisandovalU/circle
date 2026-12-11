@@ -3,10 +3,8 @@ package mx.ipn.upiicsa.web.contacts.ctrl.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import mx.ipn.upiicsa.web.contacts.bs.entity.Contact;
-import mx.ipn.upiicsa.web.contacts.bs.entity.ContactMethod;
-import mx.ipn.upiicsa.web.contacts.ctrl.ContactSlugCodec;
-
+import mx.ipn.upiicsa.web.contacts.model.Contact;
+import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -91,7 +89,4 @@ public class ContactDto {
         return (ch >= 'A' && ch <= 'Z') ? String.valueOf(ch) : "#";
     }
 
-    public String getSlug() {
-        return ContactSlugCodec.toSlug(id, getFullName());
-    }
 }

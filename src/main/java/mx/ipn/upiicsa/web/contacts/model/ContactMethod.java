@@ -1,4 +1,4 @@
-package mx.ipn.upiicsa.web.contacts.bs.entity;
+package mx.ipn.upiicsa.web.contacts.model;
 
 import lombok.*;
 

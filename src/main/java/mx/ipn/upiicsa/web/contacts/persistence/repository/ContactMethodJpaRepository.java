@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface ContactMethodJpaRepository extends JpaRepository<ContactMethodJpa, Integer> {
     List<ContactMethodJpa> findByIdContactOrderByIdAsc(Integer idContact);
     Optional<ContactMethodJpa> findByIdAndContactIdUser(Integer id, Integer idUser);
+    boolean existsByIdAndContactIdUser(Integer id, Integer idUser);
 }

@@ -1,0 +1,71 @@
+package mx.ipn.upiicsa.web.controlacceso.service;
+
+import lombok.RequiredArgsConstructor;
+import mx.ipn.upiicsa.web.controlacceso.model.User;
+import mx.ipn.upiicsa.web.controlacceso.persistence.entity.UserJpa;
+import mx.ipn.upiicsa.web.controlacceso.persistence.repository.UserJpaRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+    private final UserJpaRepository repository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Transactional(readOnly = true)
+    public List<User> findAll() {
+        return repository.findAll().stream()
+                .map(UserJpa::toEntity).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<User> findById(Integer idUsuario) {
+        return repository.findById(idUsuario).map(UserJpa::toEntity);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean usernameExists(String username) {
+        return username != null && repository.existsByUsernameIgnoreCase(username.trim());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean usernameExistsForOtherUser(String username, Integer id) {
+        return username != null && repository.existsByUsernameIgnoreCaseAndIdNot(username.trim(), id);
+    }
+
+    @Transactional
+    public User create(User user) {
+        user.setName(user.getName() != null ? user.getName().trim() : null);
+        user.setLastName(user.getLastName() != null ? user.getLastName().trim() : null);
+        user.setSecondLastName(user.getSecondLastName() != null && !user.getSecondLastName().isBlank()
+                ? user.getSecondLastName().trim() : null);
+        user.setUsername(user.getUsername() != null ? user.getUsername().trim() : null);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        return repository.save(UserJpa.fromEntity(user)).toEntity();
+    }
+
+    @Transactional
+    public Optional<User> update(User user) {
+        var existing = repository.findById(user.getId());
+        if (existing.isEmpty()) return Optional.empty();
+        UserJpa saved = existing.get();
+        saved.setNombre(user.getName() != null ? user.getName().trim() : null);
+        saved.setPrimerApellido(user.getLastName() != null ? user.getLastName().trim() : null);
+        saved.setSegundoApellido(user.getSecondLastName() != null && !user.getSecondLastName().isBlank()
+                ? user.getSecondLastName().trim() : null);
+        saved.setUsername(user.getUsername() != null ? user.getUsername().trim() : null);
+        return Optional.of(repository.save(saved).toEntity());
+    }
+
+    @Transactional
+    public boolean delete(Integer idUsuario) {
+        if (!repository.existsById(idUsuario)) return false;
+        repository.deleteById(idUsuario);
+        return true;
+    }
+}

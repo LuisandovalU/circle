@@ -3,7 +3,7 @@ package mx.ipn.upiicsa.web.controlacceso.persistence.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import mx.ipn.upiicsa.web.contacts.persistence.entity.ContactJpa;
-import mx.ipn.upiicsa.web.controlacceso.bs.entity.User;
+import mx.ipn.upiicsa.web.controlacceso.model.User;
 
 import java.util.ArrayList;
 import java.util.List;
