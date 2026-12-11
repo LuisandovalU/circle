@@ -154,7 +154,7 @@
             document.body.appendChild(stack);
           }
           const toast = document.createElement('div');
-          toast.className = 'circle-toast circle-toast-success';
+          toast.className = 'circle-toast circle-toast-success alert alert-success alert-dismissible fade show mb-0';
           toast.setAttribute('role', 'status');
           toast.innerHTML = '<span class="circle-toast-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 12v4"/></svg></span><span class="circle-toast-text">Puedes crear una cuenta nueva o pedir al administrador restablecer tu acceso.</span>';
           stack.appendChild(toast);

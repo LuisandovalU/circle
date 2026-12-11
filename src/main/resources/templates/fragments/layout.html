@@ -10,17 +10,26 @@
   <link rel="stylesheet" type="text/css" th:href="@{/css/forms.css}" />
   <link rel="stylesheet" type="text/css" th:href="@{/css/tables.css}" />
   <link rel="stylesheet" type="text/css" th:href="@{/css/icons.css}" />
-  <link rel="stylesheet" type="text/css" th:href="@{/css/circle-ui.css(v=19)}" />
+  <link rel="stylesheet" type="text/css" th:href="@{/css/circle-ui.css(v=20)}" />
 </head>
 <body>
 
-  <!-- Navbar pública minimalista (solo logo, centrado en móvil) -->
-  <nav th:fragment="publicNavbar(actionHref, actionLabel)" class="navbar navbar-dark bg-dark circle-navbar mb-4">
+  <!-- Navbar pública Bootstrap: colapsa en móvil con navbar-toggler -->
+  <nav th:fragment="publicNavbar(actionHref, actionLabel)"
+       class="navbar navbar-expand-sm navbar-dark bg-dark circle-navbar collapsible-navbar mb-4">
     <div class="container">
       <a class="navbar-brand" th:href="@{/}" title="Circle" aria-label="Circle">
         <img th:src="@{/img/logo.png}" alt="Circle" class="brand-logo" />
       </a>
-      <a class="btn btn-outline-light btn-sm ms-auto" th:href="${actionHref}" th:text="${actionLabel}">Crear cuenta</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav"
+              aria-controls="publicNav" aria-expanded="false" aria-label="Alternar navegación">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="publicNav">
+        <div class="navbar-nav ms-auto">
+          <a class="btn btn-outline-light btn-sm" th:href="${actionHref}" th:text="${actionLabel}">Crear cuenta</a>
+        </div>
+      </div>
     </div>
   </nav>
 
@@ -61,12 +70,35 @@
       </div>
     </nav>
 
-    <!-- Móvil: cabecera superior minimalista solo con logo centrado -->
-    <nav class="navbar navbar-dark bg-dark circle-navbar d-md-none mb-4">
+    <!-- Móvil: cabecera superior con logo centrado + menú colapsable (navbar-toggler) -->
+    <nav class="navbar navbar-expand-md navbar-dark bg-dark circle-navbar collapsible-navbar d-md-none mb-4">
       <div class="container">
         <a class="navbar-brand" th:href="@{/contacts}" title="Circle" aria-label="Circle">
           <img th:src="@{/img/logo.png}" alt="Circle" class="brand-logo" />
         </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav"
+                aria-controls="mobileNav" aria-expanded="false" aria-label="Alternar navegación">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mobileNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/contacts}" th:classappend="${activePage == 'contacts'} ? ' active'">Contactos</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/contacts/map}" th:classappend="${activePage == 'map'} ? ' active'">Mapa</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/contacts/new}" th:classappend="${activePage == 'new'} ? ' active'">Nuevo contacto</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/users}" th:classappend="${activePage == 'users'} ? ' active'">Mi cuenta</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+          </ul>
+        </div>
       </div>
     </nav>
 
@@ -117,26 +149,26 @@
   <!-- Toast flotante minimalista tipo cápsula (auto-cierre suave) -->
   <div th:fragment="alerts" class="circle-toast-stack"
        th:if="${message != null or messageConfirmacion != null or errorMessage != null}">
-    <div th:if="${message}" class="circle-toast circle-toast-success" role="status">
+    <div th:if="${message}" class="circle-toast circle-toast-success alert alert-success alert-dismissible fade show mb-0" role="status">
       <span class="circle-toast-dot" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </span>
       <span class="circle-toast-text" th:text="${message}"></span>
-      <button type="button" class="circle-toast-close" aria-label="Cerrar" onclick="this.closest('.circle-toast').classList.add('is-leaving');setTimeout(()=>this.closest('.circle-toast')?.remove(),220);">×</button>
+      <button type="button" class="circle-toast-close" data-bs-dismiss="alert" aria-label="Cerrar">×</button>
     </div>
-    <div th:if="${messageConfirmacion}" class="circle-toast circle-toast-success" role="status">
+    <div th:if="${messageConfirmacion}" class="circle-toast circle-toast-success alert alert-success alert-dismissible fade show mb-0" role="status">
       <span class="circle-toast-dot" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </span>
       <span class="circle-toast-text" th:text="${messageConfirmacion}"></span>
-      <button type="button" class="circle-toast-close" aria-label="Cerrar" onclick="this.closest('.circle-toast').classList.add('is-leaving');setTimeout(()=>this.closest('.circle-toast')?.remove(),220);">×</button>
+      <button type="button" class="circle-toast-close" data-bs-dismiss="alert" aria-label="Cerrar">×</button>
     </div>
-    <div th:if="${errorMessage}" class="circle-toast circle-toast-danger" role="alert">
+    <div th:if="${errorMessage}" class="circle-toast circle-toast-danger alert alert-danger alert-dismissible fade show mb-0" role="alert">
       <span class="circle-toast-dot" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>
       </span>
       <span class="circle-toast-text" th:text="${errorMessage}"></span>
-      <button type="button" class="circle-toast-close" aria-label="Cerrar" onclick="this.closest('.circle-toast').classList.add('is-leaving');setTimeout(()=>this.closest('.circle-toast')?.remove(),220);">×</button>
+      <button type="button" class="circle-toast-close" data-bs-dismiss="alert" aria-label="Cerrar">×</button>
     </div>
     <script>
       (() => {

@@ -35,6 +35,15 @@
   .circle-navbar .navbar-toggler {
     display: none !important;
   }
+
+  /* Excepción: las navbars colapsables sí muestran su navbar-toggler en móvil */
+  .circle-navbar.collapsible-navbar .navbar-toggler {
+    display: block !important;
+  }
+
+  .circle-navbar.collapsible-navbar .navbar-collapse.show {
+    display: block !important;
+  }
 }
 
 /* =============================================================================
