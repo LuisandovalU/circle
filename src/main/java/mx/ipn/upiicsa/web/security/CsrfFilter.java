@@ -6,6 +6,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Component;
@@ -48,17 +49,39 @@ public class CsrfFilter implements Filter {
         return created;
     }
 
+    /**
+     * Quita los matrix params ({@code ;jsessionid=...}) de la URI antes de que
+     * Spring resuelva el handler. Tomcat ya asoció la sesión de la URL antes
+     * de los filtros, así que esto no afecta la sesión; solo evita que el
+     * {@code @PostMapping("/")} no matchee contra {@code "/;jsessionid=..."}
+     * en la primera visita con sesión recién creada (el form de login).
+     */
+    static HttpServletRequest stripMatrixParams(HttpServletRequest req) {
+        if (req.getRequestURI() == null || !req.getRequestURI().contains(";")) return req;
+        return new HttpServletRequestWrapper(req) {
+            @Override
+            public String getRequestURI() {
+                return super.getRequestURI().replaceAll(";[^/]*", "");
+            }
+
+            @Override
+            public StringBuffer getRequestURL() {
+                return new StringBuffer(super.getRequestURL().toString().replaceAll(";[^/]*", ""));
+            }
+        };
+    }
+
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletRequest req = stripMatrixParams((HttpServletRequest) request);
         HttpServletResponse res = (HttpServletResponse) response;
         String path = req.getRequestURI().substring(req.getContextPath().length());
 
         boolean isStatic = STATIC_PREFIXES.stream().anyMatch(path::startsWith)
                 || path.equals("/favicon.ico");
         if (isStatic || !MUTATING_METHODS.contains(req.getMethod().toUpperCase())) {
-            chain.doFilter(request, response);
+            chain.doFilter(req, response);
             return;
         }
 
@@ -74,6 +97,6 @@ public class CsrfFilter implements Filter {
                     "Token CSRF inválido o ausente. Vuelve al formulario e inténtalo de nuevo.");
             return;
         }
-        chain.doFilter(request, response);
+        chain.doFilter(req, response);
     }
 }

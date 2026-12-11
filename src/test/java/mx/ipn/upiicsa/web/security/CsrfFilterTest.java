@@ -85,6 +85,25 @@ class CsrfFilterTest {
     }
 
     @Test
+    void jsessionidMatrixParamIsStrippedBeforeChain() throws Exception {
+        // Primera visita del navegador: Tomcat reescribe la acción del form
+        // como "/;jsessionid=..." y Spring no matchea @PostMapping("/").
+        // El filtro entrega la URI limpia al resto de la cadena.
+        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/;jsessionid=ABC123");
+        req.setRequestURI("/;jsessionid=ABC123");
+        MockHttpSession session = new MockHttpSession();
+        req.setSession(session);
+        req.addParameter("_csrf", CsrfFilter.tokenFor(session));
+        MockHttpServletResponse res = new MockHttpServletResponse();
+        StringBuilder seenUri = new StringBuilder();
+
+        filter.doFilter(req, res, (r, s) -> seenUri.append(((jakarta.servlet.http.HttpServletRequest) r).getRequestURI()));
+
+        assertEquals("/", seenUri.toString());
+        assertEquals(200, res.getStatus());
+    }
+
+    @Test
     void staticResourcePassesWithoutCreatingSession() throws Exception {
         MockHttpServletRequest req = new MockHttpServletRequest("GET", "/css/circle-ui.css");
         MockHttpServletResponse res = new MockHttpServletResponse();

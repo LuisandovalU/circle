@@ -46,6 +46,13 @@ public class AuthenticationFilter extends HttpFilter {
         String uri = request.getRequestURI();
         String contextPath = request.getContextPath();
         String path = uri.substring(contextPath.length());
+        // Tomcat reescribe URLs con ";jsessionid=..." cuando la sesión aún no
+        // tiene cookie confirmada (p. ej. la acción del form de login en la
+        // primera visita): ese sufijo NO es parte de la ruta. Sin quitarlo,
+        // "/;jsessionid=..." no coincide con "/" y el filtro rebotaba el
+        // propio POST de login en navegadores (curl no lo reproducía).
+        int matrix = path.indexOf(';');
+        if (matrix >= 0) path = path.substring(0, matrix);
 
         boolean esPublico = rutasPublicas.contains(path) ||
                 recursosEstaticos.stream().anyMatch(path::startsWith);

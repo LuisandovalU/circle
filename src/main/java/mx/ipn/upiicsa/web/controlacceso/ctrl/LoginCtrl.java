@@ -54,12 +54,14 @@ public class LoginCtrl {
         if (resultadoUsuario.isPresent()) {
             User autenticado = resultadoUsuario.get();
             autenticado.setPassword(null);
-            // Rotación de sesión al autenticar (anti session-fixation): se
-            // invalida la sesión anónima y se abre una nueva, con id y token
-            // CSRF distintos. El flujo visible para el usuario no cambia.
-            session.invalidate();
-            HttpSession nuevaSesion = request.getSession(true);
-            nuevaSesion.setAttribute("usuarioSesion", autenticado);
+            // Rotación del id de sesión al autenticar (anti session-fixation):
+            // changeSessionId emite id y cookie nuevos conservando la sesión;
+            // invalidate()+getSession(true) dejaba al navegador con el id viejo
+            // en la URL del redirect y el filtro lo rebotaba al acceso. El token
+            // CSRF también se regenera (se quita el de la sesión anónima).
+            request.changeSessionId();
+            session.removeAttribute(mx.ipn.upiicsa.web.security.CsrfFilter.SESSION_ATTR);
+            session.setAttribute("usuarioSesion", autenticado);
             redirectAttributes.addFlashAttribute("message", "Bienvenido, " + autenticado.getFullName() + ".");
             return "redirect:/contacts";
         }
