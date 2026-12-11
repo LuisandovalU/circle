@@ -210,7 +210,6 @@
 
       items.push({
         id: node.getAttribute('data-id'),
-        slug: node.getAttribute('data-slug'),
         name: node.getAttribute('data-name') || '',
         nick: node.getAttribute('data-nick') || '',
         initials: node.getAttribute('data-initials') || 'C',

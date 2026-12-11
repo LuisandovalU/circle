@@ -19,16 +19,13 @@ public class ContactMethodsService {
 
     @Transactional(readOnly = true)
     public List<ContactMethod> findByContact(Integer idContact) {
-        return methodRepository.findByIdContactOrderByIdAsc(idContact).stream()
+        return methodRepository.findWithTypeByContactId(idContact).stream()
                 .map(ContactMethodJpa::toEntity).toList();
     }
 
     @Transactional(readOnly = true)
     public ContactMethod requireByIdAndUser(Integer idMethod, Integer idUser) {
-        return methodRepository.findByIdAndContactIdUser(idMethod, idUser)
-                .map(ContactMethodJpa::toEntity)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Medio de contacto no encontrado o no pertenece a tu cuenta"));
+        return findManagedByIdAndUser(idMethod, idUser).toEntity();
     }
 
     public ContactMethod requireMethodInContact(Integer idMethod, Integer idContact, Integer idUser) {
@@ -54,13 +51,16 @@ public class ContactMethodsService {
         method.setId(null);
         method.setIdContact(idContact);
         method.setValue(method.getValue() != null ? method.getValue().trim() : null);
-        ContactMethodJpa saved = methodRepository.save(ContactMethodJpa.fromEntity(method));
+        ContactMethodJpa toSave = ContactMethodJpa.fromEntity(method);
+        toSave.setType(type); // referencia administrada, no solo el id del catálogo
+        ContactMethodJpa saved = methodRepository.save(toSave);
         return saved.toEntity();
     }
 
     @Transactional
     public ContactMethod update(Integer idMethod, Integer idUser, ContactMethod updated) {
-        ContactMethod existing = requireByIdAndUser(idMethod, idUser);
+        // Se modifica la entidad administrada (dirty checking), sin reconstruirla.
+        ContactMethodJpa managed = findManagedByIdAndUser(idMethod, idUser);
         mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa type =
                 typeRepository.findById(updated.getIdType())
                         .orElseThrow(() -> new EntityNotFoundException("Tipo de contacto no encontrado"));
@@ -70,10 +70,11 @@ public class ContactMethodsService {
         // Validar formato del valor según el tipo (por nombre del catálogo, no por id fijo)
         validateValueFormat(updated.getValue(), type);
         // Verificar duplicados (excluyendo el método actual)
-        validateNoDuplicate(existing.getIdContact(), updated.getIdType(), updated.getValue(), existing.getId());
-        existing.setIdType(updated.getIdType());
-        existing.setValue(updated.getValue() != null ? updated.getValue().trim() : null);
-        ContactMethodJpa saved = methodRepository.save(ContactMethodJpa.fromEntity(existing));
+        validateNoDuplicate(managed.getContact().getId(), updated.getIdType(),
+                updated.getValue(), managed.getId());
+        managed.setType(type);
+        managed.setValue(updated.getValue() != null ? updated.getValue().trim() : null);
+        ContactMethodJpa saved = methodRepository.save(managed);
         return saved.toEntity();
     }
 
@@ -83,10 +84,17 @@ public class ContactMethodsService {
      */
     @Transactional
     public boolean delete(Integer idMethod, Integer idContact, Integer idUser) {
-        var existing = methodRepository.findByIdAndContactIdUser(idMethod, idUser);
-        if (existing.isEmpty() || !existing.get().getIdContact().equals(idContact)) return false;
+        var existing = methodRepository.findWithTypeByIdAndContactUserId(idMethod, idUser);
+        if (existing.isEmpty() || !existing.get().getContact().getId().equals(idContact)) return false;
         methodRepository.deleteById(idMethod);
         return true;
+    }
+
+    /** Solo devuelve el medio si el contacto dueño pertenece al usuario en sesión. */
+    private ContactMethodJpa findManagedByIdAndUser(Integer idMethod, Integer idUser) {
+        return methodRepository.findWithTypeByIdAndContactUserId(idMethod, idUser)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Medio de contacto no encontrado o no pertenece a tu cuenta"));
     }
 
     /**
@@ -148,8 +156,8 @@ public class ContactMethodsService {
         if (idType == null || value == null || value.isBlank()) return;
         String val = value.trim();
         boolean exists = idToExclude == null
-                ? methodRepository.existsByIdContactAndIdTypeAndValueIgnoreCase(idContact, idType, val)
-                : methodRepository.existsByIdContactAndIdTypeAndValueIgnoreCaseAndIdNot(idContact, idType, val, idToExclude);
+                ? methodRepository.existsByContactIdAndTypeIdAndValueIgnoreCase(idContact, idType, val)
+                : methodRepository.existsByContactIdAndTypeIdAndValueIgnoreCaseAndIdNot(idContact, idType, val, idToExclude);
         if (exists) {
             throw new IllegalArgumentException(
                     "Ya tienes registrado este mismo valor para este contacto con este tipo. "

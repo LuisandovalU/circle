@@ -32,27 +32,27 @@ class ContactsServiceTest {
 
     @Test
     void requireByIdAndUserOfForeignContactThrows() {
-        when(repository.findByIdAndIdUser(1, 99)).thenReturn(Optional.empty());
+        when(repository.findWithMethodsByIdAndUserId(1, 99)).thenReturn(Optional.empty());
         assertThrows(EntityNotFoundException.class, () -> service.requireByIdAndUser(1, 99));
     }
 
     @Test
     void updateOfForeignContactThrows() {
-        when(repository.findByIdAndIdUser(1, 99)).thenReturn(Optional.empty());
+        when(repository.findWithMethodsByIdAndUserId(1, 99)).thenReturn(Optional.empty());
         assertThrows(EntityNotFoundException.class, () -> service.update(1, sample(), 99));
         verify(repository, never()).save(any());
     }
 
     @Test
     void deleteOfForeignContactIsRejected() {
-        when(repository.existsByIdAndIdUser(1, 99)).thenReturn(false);
+        when(repository.existsByIdAndUserId(1, 99)).thenReturn(false);
         assertFalse(service.delete(1, 99));
         verify(repository, never()).deleteById(any());
     }
 
     @Test
     void deleteOfOwnContactSucceeds() {
-        when(repository.existsByIdAndIdUser(1, 7)).thenReturn(true);
+        when(repository.existsByIdAndUserId(1, 7)).thenReturn(true);
         assertTrue(service.delete(1, 7));
         verify(repository).deleteById(1);
     }

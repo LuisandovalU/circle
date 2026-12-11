@@ -62,7 +62,6 @@
       <div th:each="c : ${contacts}"
            class="map-contact-source"
            th:attr="data-id=${c.id},
-                    data-slug=${c.slug},
                     data-name=${c.fullName},
                     data-nick=${c.nickName},
                     data-initials=${c.initials}">
@@ -77,6 +76,6 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script type="text/javascript" th:src="@{/js/utils/avatar-resolver.js(v=8)}"></script>
-  <script type="text/javascript" th:src="@{/js/contacts-map.js(v=19)}"></script>
+  <script type="text/javascript" th:src="@{/js/contacts-map.js(v=20)}"></script>
 </body>
 </html>

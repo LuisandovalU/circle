@@ -53,3 +53,14 @@ ALTER TABLE tag03_medio_contacto
 ALTER TABLE tag03_medio_contacto
     ADD CONSTRAINT FKtag03_medi581297
     FOREIGN KEY (fk_id_tipo) REFERENCES cag01_tipo_contacto (id_tipo);
+
+-- Índices por las consultas frecuentes (listado por usuario y medios por contacto)
+CREATE INDEX idx_tag02_fk_id_usuario ON tag02_contacto (fk_id_usuario);
+CREATE INDEX idx_tag03_fk_id_contacto ON tag03_medio_contacto (fk_id_contacto);
+CREATE INDEX idx_tag03_fk_id_tipo ON tag03_medio_contacto (fk_id_tipo);
+
+-- Duplicado exacto a nivel BD: mismo contacto + mismo tipo + mismo valor
+-- sin distinguir mayúsculas. El mismo número SÍ puede ser Teléfono móvil
+-- y WhatsApp (tipos distintos), como ocurre en el seed.
+CREATE UNIQUE INDEX uq_tag03_contacto_tipo_valor
+    ON tag03_medio_contacto (fk_id_contacto, fk_id_tipo, lower(tx_valor));

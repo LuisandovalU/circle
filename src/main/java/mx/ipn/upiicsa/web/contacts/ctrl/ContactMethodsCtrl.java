@@ -54,6 +54,7 @@ public class ContactMethodsCtrl {
             contactMethodsService.create(contactId, user.getId(), methodDto.toEntity());
         } catch (IllegalArgumentException ex) {
             // Permanece en el formulario con el mensaje visible y lo capturado intacto.
+            model.addAttribute("contact", ContactDto.fromEntity(contact));
             model.addAttribute("errorMessage", ex.getMessage());
             model.addAttribute("activeTypes", contactTypesService.findActive());
             model.addAttribute("isEdit", false);
@@ -98,6 +99,7 @@ public class ContactMethodsCtrl {
             // Permanece en el formulario de edición con el mensaje visible.
             methodDto.setId(methodId);
             methodDto.setIdContact(contactId);
+            model.addAttribute("contact", ContactDto.fromEntity(contact));
             model.addAttribute("errorMessage", ex.getMessage());
             model.addAttribute("activeTypes", contactTypesService.findActive());
             model.addAttribute("isEdit", true);

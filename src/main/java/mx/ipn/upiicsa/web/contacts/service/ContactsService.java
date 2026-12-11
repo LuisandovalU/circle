@@ -10,6 +10,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Reglas de negocio de contactos.
+ *
+ * <p>La actualización modifica la entidad administrada por JPA dentro de la
+ * transacción (dirty checking): así nunca se reemplaza la colección de medios
+ * por una vacía, error que con {@code orphanRemoval} borraría los medios.</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class ContactsService {
@@ -17,49 +24,60 @@ public class ContactsService {
 
     @Transactional(readOnly = true)
     public List<Contact> getContacts(Integer idUser) {
-        return repository.findByIdUserOrderByNameAscLastNameAsc(idUser).stream()
+        return repository.findWithMethodsByUserId(idUser).stream()
                 .map(ContactJpa::toEntity).toList();
     }
 
     @Transactional(readOnly = true)
     public Contact requireByIdAndUser(Integer idContact, Integer idUser) {
-        return repository.findByIdAndIdUser(idContact, idUser)
-                .map(ContactJpa::toEntity)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Contacto no encontrado o no pertenece a tu cuenta"));
+        return findManagedWithMethods(idContact, idUser).toEntity();
     }
 
     @Transactional
     public Contact create(Contact contact, Integer idUser) {
         contact.setId(null);
         contact.setIdUser(idUser);
-        contact.setName(contact.getName() != null ? contact.getName().trim() : null);
-        contact.setLastName(contact.getLastName() != null ? contact.getLastName().trim() : null);
-        contact.setSecondLastName(
-                contact.getSecondLastName() != null && !contact.getSecondLastName().isBlank()
-                        ? contact.getSecondLastName().trim() : null);
-        contact.setNickName(contact.getNickName() != null ? contact.getNickName().trim() : null);
+        normalize(contact);
         ContactJpa saved = repository.save(ContactJpa.fromEntity(contact));
         return saved.toEntity();
     }
 
     @Transactional
     public Contact update(Integer idContact, Contact updated, Integer idUser) {
-        Contact existing = requireByIdAndUser(idContact, idUser);
-        existing.setName(updated.getName() != null ? updated.getName().trim() : null);
-        existing.setLastName(updated.getLastName() != null ? updated.getLastName().trim() : null);
-        existing.setSecondLastName(
+        ContactJpa managed = findManagedWithMethods(idContact, idUser);
+        managed.setName(trimOrNull(updated.getName()));
+        managed.setLastName(trimOrNull(updated.getLastName()));
+        managed.setSecondLastName(
                 updated.getSecondLastName() != null && !updated.getSecondLastName().isBlank()
                         ? updated.getSecondLastName().trim() : null);
-        existing.setNickName(updated.getNickName() != null ? updated.getNickName().trim() : null);
-        ContactJpa saved = repository.save(ContactJpa.fromEntity(existing));
-        return saved.toEntity();
+        managed.setNickName(trimOrNull(updated.getNickName()));
+        return repository.save(managed).toEntity();
     }
 
     @Transactional
     public boolean delete(Integer idContact, Integer idUser) {
-        if (!repository.existsByIdAndIdUser(idContact, idUser)) return false;
+        if (!repository.existsByIdAndUserId(idContact, idUser)) return false;
         repository.deleteById(idContact);
         return true;
+    }
+
+    /** Busca el contacto solo si pertenece al usuario; si no, no existe para él. */
+    private ContactJpa findManagedWithMethods(Integer idContact, Integer idUser) {
+        return repository.findWithMethodsByIdAndUserId(idContact, idUser)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Contacto no encontrado o no pertenece a tu cuenta"));
+    }
+
+    private void normalize(Contact contact) {
+        contact.setName(trimOrNull(contact.getName()));
+        contact.setLastName(trimOrNull(contact.getLastName()));
+        contact.setSecondLastName(
+                contact.getSecondLastName() != null && !contact.getSecondLastName().isBlank()
+                        ? contact.getSecondLastName().trim() : null);
+        contact.setNickName(trimOrNull(contact.getNickName()));
+    }
+
+    private String trimOrNull(String value) {
+        return value != null ? value.trim() : null;
     }
 }

@@ -4,6 +4,14 @@ import jakarta.persistence.*;
 import lombok.*;
 import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
 
+/**
+ * Entidad JPA de {@code tag03_medio_contacto}.
+ *
+ * <p>Las relaciones con contacto y tipo son las dueñas de las FK
+ * ({@code fk_id_contacto} / {@code fk_id_tipo}), siempre {@code LAZY}:
+ * no se cargan hasta que el servicio las necesita dentro de su transacción.
+ * Antes el tipo era {@code EAGER} y eso disparaba consultas extra en cadena.</p>
+ */
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,28 +26,24 @@ public class ContactMethodJpa {
     @Column(name = "id_medio_contacto")
     private Integer id;
 
-    @Column(name = "fk_id_contacto", nullable = false)
-    private Integer idContact;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_id_contacto", referencedColumnName = "id_contacto", nullable = false)
+    private ContactJpa contact;
 
-    @Column(name = "fk_id_tipo", nullable = false)
-    private Integer idType;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_id_tipo", referencedColumnName = "id_tipo", nullable = false)
+    private ContactTypeJpa type;
 
     @Column(name = "tx_valor", length = 255, nullable = false)
     private String value;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "fk_id_contacto", referencedColumnName = "id_contacto", insertable = false, updatable = false)
-    private ContactJpa contact;
-
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "fk_id_tipo", referencedColumnName = "id_tipo", insertable = false, updatable = false)
-    private ContactTypeJpa type;
-
     public static ContactMethodJpa fromEntity(ContactMethod entity) {
         return ContactMethodJpa.builder()
                 .id(entity.getId())
-                .idContact(entity.getIdContact())
-                .idType(entity.getIdType())
+                .contact(entity.getIdContact() != null
+                        ? ContactJpa.builder().id(entity.getIdContact()).build() : null)
+                .type(entity.getIdType() != null
+                        ? ContactTypeJpa.builder().id(entity.getIdType()).build() : null)
                 .value(entity.getValue())
                 .build();
     }
@@ -47,8 +51,8 @@ public class ContactMethodJpa {
     public ContactMethod toEntity() {
         return ContactMethod.builder()
                 .id(id)
-                .idContact(idContact)
-                .idType(idType)
+                .idContact(contact != null ? contact.getId() : null)
+                .idType(type != null ? type.getId() : null)
                 .value(value)
                 .type(type != null ? type.toEntity() : null)
                 .build();

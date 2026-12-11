@@ -2,6 +2,7 @@ package mx.ipn.upiicsa.web.contacts.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
+import mx.ipn.upiicsa.web.contacts.persistence.entity.ContactJpa;
 import mx.ipn.upiicsa.web.contacts.persistence.entity.ContactMethodJpa;
 import mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa;
 import mx.ipn.upiicsa.web.contacts.persistence.repository.ContactMethodJpaRepository;
@@ -43,7 +44,7 @@ class ContactMethodsServiceTest {
     @Test
     void createValidEmailSucceedsAndTrimsValue() {
         when(typeRepository.findById(3)).thenReturn(Optional.of(type(3, "Correo electrónico", true)));
-        when(methodRepository.existsByIdContactAndIdTypeAndValueIgnoreCase(10, 3, "ana@ejemplo.com"))
+        when(methodRepository.existsByContactIdAndTypeIdAndValueIgnoreCase(10, 3, "ana@ejemplo.com"))
                 .thenReturn(false);
 
         ContactMethod created = service.create(10, 7, method(3, "  ana@ejemplo.com "));
@@ -78,7 +79,7 @@ class ContactMethodsServiceTest {
     @Test
     void createDuplicateSameContactSameTypeSameValueIsRejected() {
         when(typeRepository.findById(3)).thenReturn(Optional.of(type(3, "Correo electrónico", true)));
-        when(methodRepository.existsByIdContactAndIdTypeAndValueIgnoreCase(10, 3, "ANA@ejemplo.com"))
+        when(methodRepository.existsByContactIdAndTypeIdAndValueIgnoreCase(10, 3, "ANA@ejemplo.com"))
                 .thenReturn(true);
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
@@ -93,7 +94,7 @@ class ContactMethodsServiceTest {
         // El seed usa el mismo número como Teléfono móvil y como WhatsApp:
         // duplicado solo cuenta si coincide también el tipo.
         when(typeRepository.findById(4)).thenReturn(Optional.of(type(4, "WhatsApp", true)));
-        when(methodRepository.existsByIdContactAndIdTypeAndValueIgnoreCase(
+        when(methodRepository.existsByContactIdAndTypeIdAndValueIgnoreCase(
                 eq(10), eq(4), eq("+52 55 1234 5678"))).thenReturn(false);
 
         ContactMethod created = service.create(10, 7, method(4, "+52 55 1234 5678"));
@@ -115,10 +116,12 @@ class ContactMethodsServiceTest {
     @Test
     void updateExcludingItselfDoesNotFlagDuplicate() {
         ContactMethodJpa existingJpa = ContactMethodJpa.builder()
-                .id(50).idContact(10).idType(3).value("ana@ejemplo.com").build();
-        when(methodRepository.findByIdAndContactIdUser(50, 7)).thenReturn(Optional.of(existingJpa));
+                .id(50).contact(ContactJpa.builder().id(10).build())
+                .type(ContactTypeJpa.builder().id(3).name("Correo electrónico").build())
+                .value("ana@ejemplo.com").build();
+        when(methodRepository.findWithTypeByIdAndContactUserId(50, 7)).thenReturn(Optional.of(existingJpa));
         when(typeRepository.findById(3)).thenReturn(Optional.of(type(3, "Correo electrónico", true)));
-        when(methodRepository.existsByIdContactAndIdTypeAndValueIgnoreCaseAndIdNot(10, 3, "ana@ejemplo.com", 50))
+        when(methodRepository.existsByContactIdAndTypeIdAndValueIgnoreCaseAndIdNot(10, 3, "ana@ejemplo.com", 50))
                 .thenReturn(false);
 
         ContactMethod updated = service.update(50, 7, method(3, "ana@ejemplo.com"));
@@ -129,8 +132,10 @@ class ContactMethodsServiceTest {
     @Test
     void deleteMethodOfAnotherContactIsRejected() {
         ContactMethodJpa existingJpa = ContactMethodJpa.builder()
-                .id(50).idContact(10).idType(3).value("ana@ejemplo.com").build();
-        when(methodRepository.findByIdAndContactIdUser(50, 7)).thenReturn(Optional.of(existingJpa));
+                .id(50).contact(ContactJpa.builder().id(10).build())
+                .type(ContactTypeJpa.builder().id(3).name("Correo electrónico").build())
+                .value("ana@ejemplo.com").build();
+        when(methodRepository.findWithTypeByIdAndContactUserId(50, 7)).thenReturn(Optional.of(existingJpa));
 
         assertFalse(service.delete(50, 999, 7));
         verify(methodRepository, never()).deleteById(any());
@@ -139,8 +144,10 @@ class ContactMethodsServiceTest {
     @Test
     void deleteOwnMethodInCorrectContactSucceeds() {
         ContactMethodJpa existingJpa = ContactMethodJpa.builder()
-                .id(50).idContact(10).idType(3).value("ana@ejemplo.com").build();
-        when(methodRepository.findByIdAndContactIdUser(50, 7)).thenReturn(Optional.of(existingJpa));
+                .id(50).contact(ContactJpa.builder().id(10).build())
+                .type(ContactTypeJpa.builder().id(3).name("Correo electrónico").build())
+                .value("ana@ejemplo.com").build();
+        when(methodRepository.findWithTypeByIdAndContactUserId(50, 7)).thenReturn(Optional.of(existingJpa));
 
         assertTrue(service.delete(50, 10, 7));
         verify(methodRepository).deleteById(50);
@@ -148,7 +155,7 @@ class ContactMethodsServiceTest {
 
     @Test
     void updateOfForeignMethodThrows() {
-        when(methodRepository.findByIdAndContactIdUser(50, 99)).thenReturn(Optional.empty());
+        when(methodRepository.findWithTypeByIdAndContactUserId(50, 99)).thenReturn(Optional.empty());
 
         assertThrows(EntityNotFoundException.class,
                 () -> service.update(50, 99, method(3, "ana@ejemplo.com")));
