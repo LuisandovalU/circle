@@ -136,12 +136,12 @@
               </a>
             </li>
             <li>
-              <form th:action="@{/contacts/{ref}/methods/{mid}(ref=${contact.id}, mid=${m.id})}"
-                    method="POST" th:method="DELETE"
-                    onsubmit="return confirm('¿Eliminar este medio de contacto?');">
-          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
-                <button type="submit" class="dropdown-item text-danger">Eliminar</button>
-              </form>
+              <button type="button" class="dropdown-item text-danger"
+                      data-bs-toggle="modal" data-bs-target="#deleteMethodModal"
+                      th:attr="data-method-url=@{/contacts/{ref}/methods/{mid}(ref=${contact.id}, mid=${m.id})},
+                               data-method-label=${(m.type != null ? m.type.name + ': ' : '') + m.value}">
+                <span>Eliminar</span>
+              </button>
             </li>
           </ul>
         </div>
@@ -158,7 +158,7 @@
   <script type="text/javascript" th:src="@{/js/utils/avatar-resolver.js(v=17)}"></script>
   <script type="text/javascript" th:src="@{/js/contact-detail.js(v=17)}"></script>
 
-  <!-- Modal de confirmación de eliminación (envía DELETE) -->
+  <!-- Modal de confirmación de eliminación de contacto (envía DELETE) -->
   <div class="modal fade" id="deleteContactModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
@@ -180,5 +180,43 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal de confirmación de eliminación de medio (envía DELETE) -->
+  <div class="modal fade" id="deleteMethodModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="deleteMethodForm" method="POST">
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+          <input type="hidden" name="_method" value="DELETE" />
+          <div class="modal-header">
+            <h5 class="modal-title">Eliminar medio de contacto</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            ¿Seguro que deseas eliminar <strong id="deleteMethodLabel">este medio</strong>?
+            Esta acción no se puede deshacer.
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const modal = document.getElementById('deleteMethodModal');
+      const form = document.getElementById('deleteMethodForm');
+      const labelEl = document.getElementById('deleteMethodLabel');
+      if (!modal || !form || !labelEl) return;
+      modal.addEventListener('show.bs.modal', (ev) => {
+        const btn = ev.relatedTarget;
+        if (!btn) return;
+        form.action = btn.getAttribute('data-method-url') || '';
+        labelEl.textContent = btn.getAttribute('data-method-label') || 'este medio';
+      });
+    })();
+  </script>
 </body>
 </html>

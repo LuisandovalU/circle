@@ -118,7 +118,7 @@ public class ContactMethodsCtrl {
             return "methods/form";
         }
         try {
-            contactMethodsService.update(methodId, user.getId(), methodDto.toEntity());
+            contactMethodsService.update(methodId, contactId, user.getId(), methodDto.toEntity());
         } catch (IllegalArgumentException ex) {
             // Permanece en el formulario de edición con el mensaje visible.
             methodDto.setId(methodId);

@@ -153,7 +153,7 @@ class ContactMethodsCtrlMockMvcTest {
     @Test
     void updateValidRedirectsToContactDetail() throws Exception {
         when(contactsService.requireByIdAndUser(9, 2)).thenReturn(contacto());
-        when(methodsService.update(eq(50), eq(2), any(ContactMethod.class))).thenReturn(medio());
+        when(methodsService.update(eq(50), eq(9), eq(2), any(ContactMethod.class))).thenReturn(medio());
 
         mockMvc.perform(put("/contacts/9/methods/50").session(session)
                         .param("idType", "3").param("value", "ana@ejemplo.com"))
@@ -164,7 +164,7 @@ class ContactMethodsCtrlMockMvcTest {
     @Test
     void updateBusinessErrorStaysInForm() throws Exception {
         when(contactsService.requireByIdAndUser(9, 2)).thenReturn(contacto());
-        when(methodsService.update(eq(50), eq(2), any(ContactMethod.class)))
+        when(methodsService.update(eq(50), eq(9), eq(2), any(ContactMethod.class)))
                 .thenThrow(new IllegalArgumentException("Ya tienes registrado este mismo valor."));
 
         mockMvc.perform(put("/contacts/9/methods/50").session(session)

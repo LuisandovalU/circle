@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head th:replace="~{fragments/layout :: head('Edit User')}"></head>
+<head th:replace="~{fragments/layout :: head('Editar cuenta')}"></head>
 <body class="has-app-nav">
   <div th:replace="~{fragments/layout :: navbar('users')}"></div>
 
@@ -9,7 +9,7 @@
       <nav aria-label="breadcrumb" class="circle-breadcrumb mb-3">
         <a th:href="@{/users}" class="circle-crumb-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-          <span>Cuentas</span>
+          <span>Mi cuenta</span>
         </a>
         <span class="circle-crumb-sep" aria-hidden="true">/</span>
         <span class="circle-crumb-current">Editar cuenta</span>

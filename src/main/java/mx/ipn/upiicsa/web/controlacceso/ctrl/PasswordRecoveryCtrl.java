@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import mx.ipn.upiicsa.web.controlacceso.ctrl.dto.ForgotPasswordDto;
 import mx.ipn.upiicsa.web.controlacceso.ctrl.dto.ResetPasswordDto;
 import mx.ipn.upiicsa.web.controlacceso.service.PasswordResetService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,17 +16,19 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * Controlador público de recuperación de contraseña (sin sesión).
  *
  * <p>Dos pasos: pedir el enlace con el username y canjear el token por una
- * contraseña nueva. Como el curso no tiene servidor de correo configurado,
- * el enlace se muestra en pantalla a modo de demostración (en producción
- * se enviaría por correo y nunca se mostraría). El token viaja en claro
- * una sola vez; en la BD solo existe su hash SHA-256 con caducidad.
- * Rúbrica: lista oficial del proyecto («Recuperar contraseña») y §4.5.</p>
+ * contraseña nueva. Como el proyecto escolar no cuenta con servidor SMTP,
+ * {@code app.recovery.demo-link} permite mostrar el enlace en pantalla para
+ * demostrar el flujo en clase (desactivable con {@code APP_RECOVERY_DEMO_LINK=false}).
+ * En BD solo se almacena el hash SHA-256 del token con caducidad de 30 minutos.</p>
  */
 @Controller
 @RequiredArgsConstructor
 public class PasswordRecoveryCtrl {
 
     private final PasswordResetService passwordResetService;
+
+    @Value("${app.recovery.demo-link:true}")
+    private boolean showDemoLink = true;
 
     @GetMapping("/forgot-password")
     public String showForgot(Model model) {
@@ -37,11 +40,14 @@ public class PasswordRecoveryCtrl {
     public String requestReset(@Valid @ModelAttribute("forgotDto") ForgotPasswordDto dto,
                                BindingResult result, Model model) {
         if (result.hasErrors()) return "recovery/forgot";
-        // Mensaje genérico siempre: no se revela si la cuenta existe o no.
         model.addAttribute("message",
                 "Si la cuenta existe, el enlace de recuperación quedó generado.");
-        passwordResetService.requestReset(dto.getUsername())
-                .ifPresent(token -> model.addAttribute("resetLink", "/reset-password?token=" + token));
+        passwordResetService.requestReset(dto.getUsername()).ifPresent(token -> {
+            // En modo demostración escolar se expone el enlace porque no hay servidor de correo.
+            if (showDemoLink) {
+                model.addAttribute("resetLink", "/reset-password?token=" + token);
+            }
+        });
         model.addAttribute("forgotDto", dto);
         return "recovery/forgot";
     }

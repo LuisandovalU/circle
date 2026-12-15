@@ -113,7 +113,6 @@ class ContactsApiCtrlMockMvcTest {
 
     @Test
     void methodCreateWithBadFormatReturns400Json() throws Exception {
-        when(contactsService.requireByIdAndUser(9, 2)).thenReturn(contacto(9));
         when(methodsService.create(eq(9), eq(2), any(ContactMethod.class)))
                 .thenThrow(new IllegalArgumentException("El correo electrónico tiene un formato inválido."));
 
@@ -122,6 +121,18 @@ class ContactsApiCtrlMockMvcTest {
                         .content("{\"idType\":3,\"value\":\"correo-malo\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value(containsString("formato inválido")));
+    }
+
+    @Test
+    void methodUpdateWithMismatchedContactReturns404Json() throws Exception {
+        when(methodsService.update(eq(50), eq(999), eq(2), any(ContactMethod.class)))
+                .thenThrow(new EntityNotFoundException("El medio no pertenece al contacto indicado"));
+
+        mockMvc.perform(put("/api/contacts/999/methods/50").session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idType\":3,\"value\":\"ana@ejemplo.com\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value(containsString("no pertenece")));
     }
 
     @Test

@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import mx.ipn.upiicsa.web.contacts.model.ContactMethod;
 import mx.ipn.upiicsa.web.contacts.persistence.entity.ContactMethodJpa;
 import mx.ipn.upiicsa.web.contacts.persistence.entity.ContactTypeJpa;
+import mx.ipn.upiicsa.web.contacts.persistence.repository.ContactJpaRepository;
 import mx.ipn.upiicsa.web.contacts.persistence.repository.ContactMethodJpaRepository;
 import mx.ipn.upiicsa.web.contacts.persistence.repository.ContactTypeJpaRepository;
 import org.springframework.stereotype.Service;
@@ -15,22 +16,25 @@ import java.util.List;
 /**
  * Reglas de negocio de los medios de contacto (§4.2 de la rúbrica).
  *
- * <p>Todo medio se valida en cascada aquí: el tipo debe existir y estar
- * activo, el valor debe cumplir el formato de ese tipo (correo, teléfono,
- * WhatsApp, dirección o web según el nombre en el catálogo) y no puede
- * duplicar el mismo valor con el mismo tipo dentro del mismo contacto.
- * Además, cada consulta filtra por el dueño del contacto: un medio ajeno
- * no existe para quien no es su dueño (§4.5). Como el resto de servicios,
- * las lecturas son de solo lectura y las escrituras transaccionales (§5, JPA).</p>
+ * <p>Todo medio se valida en cascada aquí: el contacto debe pertenecer al
+ * usuario en sesión, el tipo debe existir y estar activo, el valor debe
+ * cumplir el formato de ese tipo (correo, teléfono, WhatsApp, dirección o
+ * web según el nombre en el catálogo) y no puede duplicar el mismo valor con
+ * el mismo tipo dentro del mismo contacto. Las lecturas son de solo lectura
+ * y las escrituras transaccionales (§5, JPA).</p>
  */
 @Service
 @RequiredArgsConstructor
 public class ContactMethodsService {
     private final ContactMethodJpaRepository methodRepository;
     private final ContactTypeJpaRepository typeRepository;
+    private final ContactJpaRepository contactRepository;
 
     @Transactional(readOnly = true)
-    public List<ContactMethod> findByContact(Integer idContact) {
+    public List<ContactMethod> findByContact(Integer idContact, Integer idUser) {
+        if (!contactRepository.existsByIdAndUserId(idContact, idUser)) {
+            throw new EntityNotFoundException("Contacto no encontrado o no pertenece a tu cuenta");
+        }
         return methodRepository.findWithTypeByContactId(idContact).stream()
                 .map(ContactMethodJpa::toEntity).toList();
     }
@@ -40,8 +44,9 @@ public class ContactMethodsService {
         return findManagedByIdAndUser(idMethod, idUser).toEntity();
     }
 
+    @Transactional(readOnly = true)
     public ContactMethod requireMethodInContact(Integer idMethod, Integer idContact, Integer idUser) {
-        ContactMethod method = requireByIdAndUser(idMethod, idUser);
+        ContactMethod method = findManagedByIdAndUser(idMethod, idUser).toEntity();
         if (!method.getIdContact().equals(idContact)) {
             throw new EntityNotFoundException("El medio no pertenece al contacto indicado");
         }
@@ -50,6 +55,9 @@ public class ContactMethodsService {
 
     @Transactional
     public ContactMethod create(Integer idContact, Integer idUser, ContactMethod method) {
+        if (!contactRepository.existsByIdAndUserId(idContact, idUser)) {
+            throw new EntityNotFoundException("Contacto no encontrado o no pertenece a tu cuenta");
+        }
         ContactTypeJpa type =
                 typeRepository.findById(method.getIdType())
                         .orElseThrow(() -> new EntityNotFoundException("Tipo de contacto no encontrado"));
@@ -64,15 +72,19 @@ public class ContactMethodsService {
         method.setIdContact(idContact);
         method.setValue(method.getValue() != null ? method.getValue().trim() : null);
         ContactMethodJpa toSave = ContactMethodJpa.fromEntity(method);
+        toSave.setContact(contactRepository.getReferenceById(idContact));
         toSave.setType(type); // referencia administrada, no solo el id del catálogo
         ContactMethodJpa saved = methodRepository.save(toSave);
         return saved.toEntity();
     }
 
     @Transactional
-    public ContactMethod update(Integer idMethod, Integer idUser, ContactMethod updated) {
-        // Se modifica la entidad administrada (dirty checking), sin reconstruirla.
+    public ContactMethod update(Integer idMethod, Integer idContact, Integer idUser, ContactMethod updated) {
+        // Se modifica la entidad administrada dentro de la transacción, sin reconstruirla.
         ContactMethodJpa managed = findManagedByIdAndUser(idMethod, idUser);
+        if (!managed.getContact().getId().equals(idContact)) {
+            throw new EntityNotFoundException("El medio no pertenece al contacto indicado");
+        }
         ContactTypeJpa type =
                 typeRepository.findById(updated.getIdType())
                         .orElseThrow(() -> new EntityNotFoundException("Tipo de contacto no encontrado"));

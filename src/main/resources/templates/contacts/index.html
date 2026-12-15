@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head th:replace="~{fragments/layout :: head('Contacts')}"></head>
+<head th:replace="~{fragments/layout :: head('Contactos')}"></head>
 <body class="has-app-nav">
   <div th:replace="~{fragments/layout :: navbar('contacts')}"></div>
 
@@ -200,9 +200,9 @@
   <div class="modal fade" id="deleteContactModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
-        <form id="deleteContactForm" method="POST" th:method="DELETE">
+        <form id="deleteContactForm" method="POST" th:attr="data-base-url=@{/contacts/}">
           <input type="hidden" name="_csrf" th:value="${csrfToken}" />
-          <input type="hidden" name="_method" value="DELETE"/>
+          <input type="hidden" name="_method" value="DELETE" />
           <div class="modal-header">
             <h5 class="modal-title">Eliminar contacto</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
@@ -225,12 +225,13 @@
       const form = document.getElementById('deleteContactForm');
       const nameEl = document.getElementById('deleteContactName');
       if (!modal || !form || !nameEl) return;
+      const baseUrl = form.getAttribute('data-base-url') || '/contacts/';
       modal.addEventListener('show.bs.modal', (ev) => {
         const btn = ev.relatedTarget;
         if (!btn) return;
         const id = btn.getAttribute('data-contact-id');
         const name = btn.getAttribute('data-contact-name');
-        form.action = '/contacts/' + id;
+        form.action = baseUrl + id;
         nameEl.textContent = name;
       });
     })();

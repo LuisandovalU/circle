@@ -11,11 +11,12 @@ import java.util.List;
 /**
  * Entidad JPA de {@code tag01_usuario}.
  *
- * <p>Dueña de la relación con sus contactos ({@code @OneToMany} con
- * cascade y {@code orphanRemoval}: si se elimina la cuenta, se eliminan sus
- * contactos y medios en cascada, pero **nunca** al revés: editar un campo
- * escalar no toca la colección porque el servicio muta la entidad
- * administrada). El {@code username} es único en BD.
+ * <p>Lado inverso ({@code @OneToMany(mappedBy = "user")}) de la relación con
+ * sus contactos —la dueña de la FK {@code fk_id_usuario} es {@code ContactJpa}—.
+ * Mantiene {@code cascade = ALL} y {@code orphanRemoval = true} para que al
+ * eliminar la cuenta se borren sus contactos y medios en cascada; al editar
+ * campos escalares el servicio muta la entidad administrada sin tocar la
+ * colección. El {@code username} es único en BD.
  * Rúbrica: §3 (un usuario tiene muchos contactos), §5 (JPA) y §4.5.</p>
  */
 @Builder

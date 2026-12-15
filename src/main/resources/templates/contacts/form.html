@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Contact' : 'New Contact')}"></head>
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Editar contacto' : 'Nuevo contacto')}"></head>
 <body class="has-app-nav">
   <div th:replace="~{fragments/layout :: navbar(${isEdit} ? 'contacts' : 'new')}"></div>
 

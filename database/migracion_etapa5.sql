@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS tag04_token_recuperacion (
 DO $$
 BEGIN
     IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint WHERE conname = 'FKtag04_toke000001'
+        SELECT 1 FROM pg_constraint WHERE lower(conname) = 'fktag04_toke000001'
     ) THEN
         ALTER TABLE tag04_token_recuperacion
             ADD CONSTRAINT FKtag04_toke000001

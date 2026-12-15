@@ -66,15 +66,13 @@ public class ContactsApiCtrl {
 
     @GetMapping("/{id}/methods")
     public List<ContactMethod> listMethods(@CurrentUser User user, @PathVariable Integer id) {
-        contactsService.requireByIdAndUser(id, user.getId());
-        return contactMethodsService.findByContact(id);
+        return contactMethodsService.findByContact(id, user.getId());
     }
 
     @PostMapping("/{id}/methods")
     @ResponseStatus(HttpStatus.CREATED)
     public ContactMethod createMethod(@CurrentUser User user, @PathVariable Integer id,
                                       @Valid @RequestBody ContactMethodDto dto) {
-        contactsService.requireByIdAndUser(id, user.getId());
         return contactMethodsService.create(id, user.getId(), dto.toEntity());
     }
 
@@ -88,7 +86,7 @@ public class ContactsApiCtrl {
     public ContactMethod updateMethod(@CurrentUser User user, @PathVariable Integer id,
                                       @PathVariable Integer methodId,
                                       @Valid @RequestBody ContactMethodDto dto) {
-        return contactMethodsService.update(methodId, user.getId(), dto.toEntity());
+        return contactMethodsService.update(methodId, id, user.getId(), dto.toEntity());
     }
 
     @DeleteMapping("/{id}/methods/{methodId}")

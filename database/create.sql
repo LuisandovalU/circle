@@ -71,10 +71,15 @@ ALTER TABLE tag04_token_recuperacion
     FOREIGN KEY (fk_id_usuario) REFERENCES tag01_usuario (id_usuario)
     ON DELETE CASCADE;
 
--- Índices por las consultas frecuentes (listado por usuario y medios por contacto)
+-- Índices por las consultas frecuentes (listado por usuario, medios y tokens)
 CREATE INDEX idx_tag02_fk_id_usuario ON tag02_contacto (fk_id_usuario);
 CREATE INDEX idx_tag03_fk_id_contacto ON tag03_medio_contacto (fk_id_contacto);
 CREATE INDEX idx_tag03_fk_id_tipo ON tag03_medio_contacto (fk_id_tipo);
+CREATE INDEX idx_tag04_fk_id_usuario ON tag04_token_recuperacion (fk_id_usuario);
+
+-- Unicidad de username sin distinguir mayúsculas (coherente con findByUsernameIgnoreCase)
+CREATE UNIQUE INDEX uq_tag01_username_lower
+    ON tag01_usuario (lower(tx_username));
 
 -- Duplicado exacto a nivel BD: mismo contacto + mismo tipo + mismo valor
 -- sin distinguir mayúsculas. El mismo número SÍ puede ser Teléfono móvil

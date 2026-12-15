@@ -15,5 +15,4 @@ import java.util.List;
  */
 public interface ContactTypeJpaRepository extends JpaRepository<ContactTypeJpa, Integer> {
     List<ContactTypeJpa> findByActiveTrueOrderByIdAsc();
-    List<ContactTypeJpa> findAllByOrderByIdAsc();
 }

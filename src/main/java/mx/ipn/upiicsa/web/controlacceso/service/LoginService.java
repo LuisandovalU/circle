@@ -6,6 +6,7 @@ import mx.ipn.upiicsa.web.controlacceso.persistence.entity.UserJpa;
 import mx.ipn.upiicsa.web.controlacceso.persistence.repository.UserJpaRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -29,6 +30,7 @@ public class LoginService {
      * Nunca se consulta por contraseña: el texto plano solo existe en este
      * request y jamás se guarda tal cual.
      */
+    @Transactional(readOnly = true)
     public Optional<User> login(String username, String password) {
         if (username == null || password == null) return Optional.empty();
         return repository.findByUsernameIgnoreCase(username.trim())

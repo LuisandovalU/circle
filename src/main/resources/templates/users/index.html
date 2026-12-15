@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<head th:replace="~{fragments/layout :: head('Mi cuenta')}"></head>
 <body class="has-app-nav">
   <div th:replace="~{fragments/layout :: navbar('users')}"></div>
 
@@ -10,20 +10,13 @@
     <!-- Cabecera editorial minimalista -->
     <header class="users-header">
       <div>
-        <div class="circle-intro-eyebrow">Administración</div>
-        <h1 class="circle-intro-title mb-1">Cuentas</h1>
-        <p class="text-muted small mb-0" th:text="${personas.size() + ' usuario(s) registrados en Circle'}">0 usuarios</p>
+        <div class="circle-intro-eyebrow">Perfil</div>
+        <h1 class="circle-intro-title mb-1">Mi cuenta</h1>
+        <p class="text-muted small mb-0">Solo tú puedes consultar, editar o eliminar los datos de tu cuenta.</p>
       </div>
-      <a th:href="@{/register/new}" class="btn-intro-primary">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 5v14"/>
-          <path d="M5 12h14"/>
-        </svg>
-        <span>Nuevo</span>
-      </a>
     </header>
 
-    <!-- Lista limpia de cuentas (sin tablas cuadradas ni tuercas repetidas) -->
+    <!-- Cuenta propia -->
     <section class="users-card">
       <div th:each="persona : ${personas}" class="users-row">
         <div class="users-row-main">
@@ -83,9 +76,9 @@
   <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
-        <form id="deleteUserForm" method="POST" th:method="DELETE">
+        <form id="deleteUserForm" method="POST" th:attr="data-base-url=@{/users/}">
           <input type="hidden" name="_csrf" th:value="${csrfToken}" />
-          <input type="hidden" name="_method" value="DELETE"/>
+          <input type="hidden" name="_method" value="DELETE" />
           <div class="modal-header">
             <h5 class="modal-title">Eliminar cuenta</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
@@ -108,12 +101,13 @@
       const form = document.getElementById('deleteUserForm');
       const nameEl = document.getElementById('deleteUserName');
       if (!modal || !form || !nameEl) return;
+      const baseUrl = form.getAttribute('data-base-url') || '/users/';
       modal.addEventListener('show.bs.modal', (ev) => {
         const btn = ev.relatedTarget;
         if (!btn) return;
         const id = btn.getAttribute('data-user-id');
         const name = btn.getAttribute('data-user-name');
-        form.action = '/users/' + id;
+        form.action = baseUrl + id;
         nameEl.textContent = name;
       });
     })();
