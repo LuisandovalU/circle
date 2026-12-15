@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Script maestro de creación de base de datos PostgreSQL
--- Basado en: dinamyc/ejemplo-05/database/build.sql
+-- Basado en: dinamyc/ejemplo-06/database/build.sql
 -- Uso: psql -U postgres -f build.sql
 -- =============================================================================
 

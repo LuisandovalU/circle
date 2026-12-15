@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Proyecto Final: Agenda de Contactos Web (Multiusuario)
 -- Materia: Programación Web | Secuencia: 5CM52 | UPIICSA - IPN
--- Esquema base tomado de: dinamyc/ejemplo-05/database/create.sql
+-- Esquema base tomado de: dinamyc/ejemplo-06/database/create.sql
 -- =============================================================================
 
 CREATE TABLE cag01_tipo_contacto (
